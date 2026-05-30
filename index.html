@@ -1047,7 +1047,22 @@ textarea::placeholder{color:var(--muted);}
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"></polyline></svg>
 </button>
 
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp, increment, arrayUnion } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// ─── FIREBASE INIT ───────────────────────────────────────
+const firebaseConfig = {
+  apiKey: "AIzaSyBYevKgQD1x9LwVRo3MFgXW4kZzj-dsMGw",
+  authDomain: "desahogo-f2cae.firebaseapp.com",
+  projectId: "desahogo-f2cae",
+  storageBucket: "desahogo-f2cae.firebasestorage.app",
+  messagingSenderId: "652581347555",
+  appId: "1:652581347555:web:353bd8d533f24dd6e9e5d6"
+};
+const fbApp = initializeApp(firebaseConfig);
+const db = getFirestore(fbApp);
+
 // ─── DATA ───────────────────────────────────────────────
 const MOODS={
   tristeza:{emoji:'😔',label:'Tristeza',cls:'mood-tristeza',avatarCls:'avatar-tristeza'},
@@ -1103,61 +1118,6 @@ let stats={hugsGiven:0,repliesGiven:0,candlesLit:0,happenedGiven:0,postsPublishe
 let notifications=[];
 let adultUnlocked=false;
 let exitBlocked=false;
-
-// ─── LOCALSTORAGE PERSISTENCE ────────────────────────────
-const LS_KEY='desahogo_v1';
-function saveToStorage(){
-  try{
-    localStorage.setItem(LS_KEY,JSON.stringify({
-      posts,adultPosts,candles,stats,currentUser,
-      nextId,nextAdultId,nextCandleId,
-      likedPosts:[...likedPosts],huggedPosts:[...huggedPosts],happenedPosts:[...happenedPosts]
-    }));
-    const hint=document.getElementById('storageHint');
-    if(hint){
-      const total=posts.filter(p=>p.ownerId==='me').length;
-      if(total>0){hint.style.display='flex';document.getElementById('storageHintTxt').textContent=`💾 ${total} publicacion${total!==1?'es':''} guardada${total!==1?'s':''} en este dispositivo`;}
-    }
-  }catch(e){console.warn('Storage error:',e);}
-}
-function loadFromStorage(){
-  try{
-    const raw=localStorage.getItem(LS_KEY);
-    if(!raw)return false;
-    const d=JSON.parse(raw);
-    if(d.posts&&d.posts.length)posts=d.posts;
-    if(d.adultPosts&&d.adultPosts.length)adultPosts=d.adultPosts;
-    if(d.candles&&d.candles.length)candles=d.candles;
-    if(d.stats)Object.assign(stats,d.stats);
-    if(d.currentUser)currentUser=d.currentUser;
-    if(d.nextId)nextId=d.nextId;
-    if(d.nextAdultId)nextAdultId=d.nextAdultId;
-    if(d.nextCandleId)nextCandleId=d.nextCandleId;
-    if(d.likedPosts)d.likedPosts.forEach(id=>likedPosts.add(id));
-    if(d.huggedPosts)d.huggedPosts.forEach(id=>huggedPosts.add(id));
-    if(d.happenedPosts)d.happenedPosts.forEach(id=>happenedPosts.add(id));
-    return true;
-  }catch(e){return false;}
-}
-
-// ─── SHARE MODAL ─────────────────────────────────────────
-function openShareModal(postId,isAdult,e){
-  if(e)e.stopPropagation();
-  const baseUrl=window.location.href.split('?')[0].split('#')[0];
-  const shareUrl=baseUrl+'?post='+postId+(isAdult?'&adult=1':'');
-  document.getElementById('shareUrlInput').value=shareUrl;
-  document.getElementById('shareModal').style.display='flex';
-}
-function closeShareModal(){document.getElementById('shareModal').style.display='none';}
-function copyShareUrl(){
-  const input=document.getElementById('shareUrlInput');
-  if(navigator.clipboard){
-    navigator.clipboard.writeText(input.value).then(()=>showToast('🔗 Link copiado al portapapeles'));
-  } else {
-    input.select();document.execCommand('copy');showToast('🔗 Link copiado al portapapeles');
-  }
-  closeShareModal();
-}
 
 // ─── USER PROFILE ────────────────────────────────────────
 let currentUser=null; // null = anonymous
@@ -1279,38 +1239,54 @@ function selectMood(btn,group){
 }
 
 // ─── PUBLISH ─────────────────────────────────────────────
-function publishPost(){
+async function publishPost(){
   const text=document.getElementById('mainTextarea').value.trim();
   if(!text){showToast('✍️ Escribe algo primero');return;}
   if(!selectedMood.main){showToast('💭 Elige cómo te sientes');return;}
-  const post={id:nextId++,text,mood:selectedMood.main,hugs:0,likes:0,happened:0,time:'ahora mismo',replies:[],ownerId:currentUser?'me':null};
-  posts.unshift(post);
-  document.getElementById('mainTextarea').value='';
-  document.getElementById('charCount').textContent='0/600';
-  document.querySelectorAll('#moodSelector .mood-btn').forEach(b=>b.classList.remove('selected'));
-  selectedMood.main=null;
-  stats.postsPublished++;
-  searchQuery='';
-  document.getElementById('searchInput').value='';
-  renderFeed();
-  showToast('💜 Tu mensaje fue publicado');
-  addNotif('💜','Tu publicación está en vivo. La comunidad puede leerla.');
-  saveToStorage();
-  setTimeout(()=>showAIResponse(post.id,post.text),1400);
+  const btn=document.querySelector('.send-btn:not(.adult-send)');
+  if(btn){btn.disabled=true;btn.textContent='Publicando...';}
+  try{
+    const ownerNick=currentUser?currentUser.nickname:null;
+    const ownerAvatar=currentUser?currentUser.avatar:null;
+    await addDoc(collection(db,'posts'),{
+      text, mood:selectedMood.main, hugs:0, likes:0, happened:0,
+      replies:[], isAdult:false,
+      ownerNick, ownerAvatar,
+      sessionId: window._sessionId,
+      createdAt: serverTimestamp()
+    });
+    document.getElementById('mainTextarea').value='';
+    document.getElementById('charCount').textContent='0/600';
+    document.querySelectorAll('#moodSelector .mood-btn').forEach(b=>b.classList.remove('selected'));
+    selectedMood.main=null;
+    stats.postsPublished++;
+    searchQuery='';
+    document.getElementById('searchInput').value='';
+    showToast('💜 Tu mensaje fue publicado');
+    addNotif('💜','Tu publicación está en vivo. La comunidad puede leerla.');
+    saveLocalStats();
+  }catch(err){showToast('❌ Error al publicar. Intenta de nuevo.');console.error(err);}
+  finally{if(btn){btn.disabled=false;btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>Soltar';}}
 }
-function publishAdultPost(){
+
+async function publishAdultPost(){
   const text=document.getElementById('adultTextarea').value.trim();
   if(!text){showToast('✍️ Escribe algo primero');return;}
   if(!selectedMood.adult){showToast('💭 Elige una categoría');return;}
-  const post={id:nextAdultId++,text,mood:selectedMood.adult,hugs:0,likes:0,happened:0,time:'ahora mismo',replies:[],ownerId:currentUser?'me':null};
-  adultPosts.unshift(post);
-  document.getElementById('adultTextarea').value='';
-  document.getElementById('adultCount').textContent='0/600';
-  document.querySelectorAll('#adultMoodSelector .mood-btn').forEach(b=>b.classList.remove('selected'));
-  selectedMood.adult=null;
-  renderAdultFeed();
-  showToast('🔥 Confesión publicada');
-  saveToStorage();
+  try{
+    await addDoc(collection(db,'posts'),{
+      text, mood:selectedMood.adult, hugs:0, likes:0, happened:0,
+      replies:[], isAdult:true,
+      ownerNick:null, ownerAvatar:null,
+      sessionId: window._sessionId,
+      createdAt: serverTimestamp()
+    });
+    document.getElementById('adultTextarea').value='';
+    document.getElementById('adultCount').textContent='0/600';
+    document.querySelectorAll('#adultMoodSelector .mood-btn').forEach(b=>b.classList.remove('selected'));
+    selectedMood.adult=null;
+    showToast('🔥 Confesión publicada');
+  }catch(err){showToast('❌ Error al publicar.');console.error(err);}
 }
 
 // ─── AI RESPONSE ─────────────────────────────────────────
@@ -1339,38 +1315,40 @@ function showAIResponse(postId,text){
 function buildCard(p,delay,isAdult=false){
   const m=MOODS[p.mood]||MOODS.tristeza;
   const avatar=rnd(AVATARS);
-  const isOwn=p.ownerId==='me';
-  const name=isOwn&&currentUser?currentUser.avatar+' '+currentUser.nickname:(isAdult?rnd(ADULT_NAMES):rnd(NAMES));
+  const isOwn=p.sessionId===window._sessionId;
+  const name=isOwn&&currentUser?(currentUser.avatar+' '+currentUser.nickname):
+             (p.ownerNick?p.ownerNick:(isAdult?rnd(ADULT_NAMES):rnd(NAMES)));
+  const dispAvatar=isOwn&&currentUser?currentUser.avatar:(p.ownerAvatar||avatar);
   const isLiked=likedPosts.has(p.id),isHugged=huggedPosts.has(p.id),isHap=happenedPosts.has(p.id);
   const replyItems=(p.replies||[]).map(r=>`
     <div class="reply"><div class="reply-avatar">💬</div>
     <div><div class="reply-author">${r.author}</div><div class="reply-text">${r.text}</div></div></div>`).join('');
-  const deleteBtn=isOwn?`<button class="delete-btn" onclick="deletePost(${p.id},event,${isAdult})">🗑 Borrar</button>`:'';
+  const deleteBtn=isOwn?`<button class="delete-btn" onclick="deletePost('${p.id}',event,${isAdult})">🗑 Borrar</button>`:'';
   return `
   <div class="card${isAdult?' adult-card':''}${isOwn?' own-card':''}" style="animation-delay:${delay*0.055}s" id="card-${p.id}">
     <div class="card-meta">
-      <div class="avatar ${m.avatarCls}">${isOwn&&currentUser?currentUser.avatar:avatar}</div>
+      <div class="avatar ${m.avatarCls}">${dispAvatar}</div>
       <span class="card-author${isOwn?' is-user':''}">${name}${isOwn?' ✦':''}</span>
       <span class="mood-tag ${m.cls}">${m.emoji} ${m.label}</span>
       <span class="card-time">${p.time}</span>
     </div>
     <p class="card-text">${p.text}</p>
     <div class="card-actions">
-      <button class="action-btn${isHugged?' hugged':''}" onclick="toggleHug(${p.id},event,${isAdult})">
+      <button class="action-btn${isHugged?' hugged':''}" onclick="toggleHug('${p.id}',event,${isAdult})">
         <svg viewBox="0 0 24 24" fill="${isHugged?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
         <span id="hugs-${p.id}">${p.hugs}</span>
       </button>
-      <button class="action-btn${isLiked?' liked':''}" onclick="toggleLike(${p.id},event,${isAdult})">
+      <button class="action-btn${isLiked?' liked':''}" onclick="toggleLike('${p.id}',event,${isAdult})">
         <svg viewBox="0 0 24 24" fill="${isLiked?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"></path><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
         <span id="likes-${p.id}">${p.likes}</span>
       </button>
-      <button class="happened-btn${isHap?' happened':''}" onclick="toggleHappened(${p.id},event,${isAdult})">
+      <button class="happened-btn${isHap?' happened':''}" onclick="toggleHappened('${p.id}',event,${isAdult})">
         🙋 ¿Te ha pasado? <span id="happened-${p.id}">${p.happened}</span>
       </button>
-      <button class="action-btn" onclick="toggleReply(${p.id},event)">
+      <button class="action-btn" onclick="toggleReply('${p.id}',event)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
       </button>
-      <button class="action-btn" onclick="openShareModal(${p.id},${isAdult},event)" title="Compartir">
+      <button class="action-btn" onclick="openShareModal('${p.id}',${isAdult},event)" title="Compartir">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
       </button>
       ${deleteBtn}
@@ -1378,7 +1356,7 @@ function buildCard(p,delay,isAdult=false){
     <div class="reply-section" id="reply-${p.id}">
       <div class="reply-input">
         <textarea id="reply-input-${p.id}" placeholder="Escribe palabras de apoyo..." maxlength="300"></textarea>
-        <button class="reply-send" onclick="sendReply(${p.id},${isAdult})">Enviar</button>
+        <button class="reply-send" onclick="sendReply('${p.id}',${isAdult})">Enviar</button>
       </div>
       <div class="replies-list" id="replies-list-${p.id}">${replyItems}</div>
     </div>
@@ -1438,33 +1416,55 @@ function renderBadges(){
 }
 
 // ─── INTERACTIONS ─────────────────────────────────────────
-function toggleHug(id,e,isAdult=false){
+async function toggleHug(id,e,isAdult=false){
   e.stopPropagation();
-  const arr=isAdult?adultPosts:posts,post=arr.find(p=>p.id===id);if(!post)return;
-  if(huggedPosts.has(id)){huggedPosts.delete(id);post.hugs=Math.max(0,post.hugs-1);stats.hugsGiven=Math.max(0,stats.hugsGiven-1);}
-  else{huggedPosts.add(id);post.hugs++;stats.hugsGiven++;showToast('🤗 Enviaste un abrazo');
-    if(post.ownerId==='me')addNotif('🤗','Alguien abrazó tu publicación.');}
-  const el=document.getElementById('hugs-'+id),btn=el?.closest('.action-btn');
-  if(el)el.textContent=post.hugs;
-  if(btn){btn.classList.toggle('hugged',huggedPosts.has(id));btn.querySelector('svg').setAttribute('fill',huggedPosts.has(id)?'currentColor':'none');}
+  const ref=doc(db,'posts',id);
+  if(huggedPosts.has(id)){
+    huggedPosts.delete(id);
+    await updateDoc(ref,{hugs:increment(-1)});
+    stats.hugsGiven=Math.max(0,stats.hugsGiven-1);
+  } else {
+    huggedPosts.add(id);
+    await updateDoc(ref,{hugs:increment(1)});
+    stats.hugsGiven++;
+    showToast('🤗 Enviaste un abrazo');
+  }
+  saveLocalStats();
+  const el=document.getElementById('hugs-'+id);
+  const btn=el?.closest('.action-btn');
+  if(btn)btn.classList.toggle('hugged',huggedPosts.has(id));
 }
-function toggleLike(id,e,isAdult=false){
+async function toggleLike(id,e,isAdult=false){
   e.stopPropagation();
-  const arr=isAdult?adultPosts:posts,post=arr.find(p=>p.id===id);if(!post)return;
-  if(likedPosts.has(id)){likedPosts.delete(id);post.likes=Math.max(0,post.likes-1);}
-  else{likedPosts.add(id);post.likes++;if(post.ownerId==='me')addNotif('👍','Alguien apoyó tu publicación.');}
-  const el=document.getElementById('likes-'+id),btn=el?.closest('.action-btn');
-  if(el)el.textContent=post.likes;
+  const ref=doc(db,'posts',id);
+  if(likedPosts.has(id)){
+    likedPosts.delete(id);
+    await updateDoc(ref,{likes:increment(-1)});
+  } else {
+    likedPosts.add(id);
+    await updateDoc(ref,{likes:increment(1)});
+  }
+  saveLocalStats();
+  const el=document.getElementById('likes-'+id);
+  const btn=el?.closest('.action-btn');
   if(btn){btn.classList.toggle('liked',likedPosts.has(id));btn.querySelector('svg').setAttribute('fill',likedPosts.has(id)?'currentColor':'none');}
 }
-function toggleHappened(id,e,isAdult=false){
+async function toggleHappened(id,e,isAdult=false){
   e.stopPropagation();
-  const arr=isAdult?adultPosts:posts,post=arr.find(p=>p.id===id);if(!post)return;
-  if(happenedPosts.has(id)){happenedPosts.delete(id);post.happened=Math.max(0,post.happened-1);stats.happenedGiven=Math.max(0,stats.happenedGiven-1);}
-  else{happenedPosts.add(id);post.happened++;stats.happenedGiven++;showToast('🙋 Marcaste que también te ha pasado');
-    if(post.ownerId==='me')addNotif('🙋','A alguien también le ha pasado lo que publicaste.');}
-  const el=document.getElementById('happened-'+id),btn=el?.closest('.happened-btn');
-  if(el)el.textContent=post.happened;if(btn)btn.classList.toggle('happened',happenedPosts.has(id));
+  const ref=doc(db,'posts',id);
+  if(happenedPosts.has(id)){
+    happenedPosts.delete(id);
+    await updateDoc(ref,{happened:increment(-1)});
+    stats.happenedGiven=Math.max(0,stats.happenedGiven-1);
+  } else {
+    happenedPosts.add(id);
+    await updateDoc(ref,{happened:increment(1)});
+    stats.happenedGiven++;
+    showToast('🙋 Marcaste que también te ha pasado');
+  }
+  saveLocalStats();
+  const btn=document.getElementById('happened-'+id)?.closest('.happened-btn');
+  if(btn)btn.classList.toggle('happened',happenedPosts.has(id));
 }
 function toggleReply(id,e){
   e.stopPropagation();
@@ -1472,40 +1472,35 @@ function toggleReply(id,e){
   s.classList.toggle('open');
   if(s.classList.contains('open'))document.getElementById('reply-input-'+id)?.focus();
 }
-function sendReply(id,isAdult=false){
+async function sendReply(id,isAdult=false){
   const input=document.getElementById('reply-input-'+id);
   const text=input?.value.trim();if(!text)return;
-  const arr=isAdult?adultPosts:posts,post=arr.find(p=>p.id===id);if(!post)return;
   const author=currentUser?(currentUser.avatar+' '+currentUser.nickname):(isAdult?rnd(ADULT_NAMES):rnd(NAMES));
-  post.replies.push({author,text,isUser:!!currentUser});
+  const ref=doc(db,'posts',id);
+  await updateDoc(ref,{replies:arrayUnion({author,text,time:'ahora mismo'})});
   stats.repliesGiven++;
-  if(post.ownerId==='me')addNotif('💬',`<strong>${author}</strong> respondió a tu publicación: "${text.substring(0,40)}..."`);
-  const listEl=document.getElementById('replies-list-'+id);
-  if(listEl){
-    const div=document.createElement('div');div.className='reply';div.style.animation='fadeUp 0.3s ease';
-    div.innerHTML=`<div class="reply-avatar">💬</div><div><div class="reply-author">${author}</div><div class="reply-text">${text}</div></div>`;
-    listEl.appendChild(div);
-  }
-  input.value='';showToast('💙 Respuesta enviada');
+  saveLocalStats();
+  input.value='';
+  showToast('💙 Respuesta enviada');
 }
-function deletePost(id,e,isAdult=false){
+async function deletePost(id,e,isAdult=false){
   e.stopPropagation();
   if(!confirm('¿Borrar esta publicación?'))return;
-  if(isAdult){adultPosts=adultPosts.filter(p=>p.id!==id);renderAdultFeed();}
-  else{posts=posts.filter(p=>p.id!==id);renderFeed();}
+  await deleteDoc(doc(db,'posts',id));
   showToast('🗑 Publicación borrada');
-  saveToStorage();
 }
-function lightCandle(){
+async function lightCandle(){
   const forWho=document.getElementById('candleFor').value.trim()||'Alguien que lo necesita';
   const msg=document.getElementById('candleMsg').value.trim();
   if(!msg){showToast('🕯️ Escribe un mensaje para tu vela');return;}
-  candles.unshift({id:nextCandleId++,forWho,msg,time:'ahora mismo'});
-  document.getElementById('candleFor').value='';document.getElementById('candleMsg').value='';
+  await addDoc(collection(db,'candles'),{forWho,msg,createdAt:serverTimestamp()});
+  document.getElementById('candleFor').value='';
+  document.getElementById('candleMsg').value='';
   document.getElementById('candleCount').textContent='0/200';
-  stats.candlesLit++;renderCandles();showToast('🕯️ Tu vela fue encendida');
+  stats.candlesLit++;
+  saveLocalStats();
+  showToast('🕯️ Tu vela fue encendida');
   addNotif('🕯️','Encendiste una vela. Tu luz llega a quien la necesita.');
-  saveToStorage();
 }
 function filterFeed(mood,btn){
   currentFilter=mood;searchQuery='';document.getElementById('searchInput').value='';
@@ -1884,37 +1879,116 @@ window.addEventListener('scroll',()=>{
   document.getElementById('scrollTop').classList.toggle('visible',window.scrollY>300);
 });
 
-// ─── INIT ─────────────────────────────────────────────────
-// Load persisted data
-const hadData=loadFromStorage();
-if(currentUser){updateProfilePill();updateComposeBadge();}
-if(hadData){
-  const hint=document.getElementById('storageHint');
-  const myPosts=posts.filter(p=>p.ownerId==='me').length;
-  if(myPosts>0&&hint){hint.style.display='flex';document.getElementById('storageHintTxt').textContent=`💾 ${myPosts} publicacion${myPosts!==1?'es':''}  guardada${myPosts!==1?'s':''} en este dispositivo`;}
+// ─── LOCALSTORAGE (solo stats/perfil/reacciones locales) ───
+const LS_KEY='desahogo_v1';
+function saveLocalStats(){
+  try{localStorage.setItem(LS_KEY,JSON.stringify({
+    stats,currentUser,
+    likedPosts:[...likedPosts],huggedPosts:[...huggedPosts],happenedPosts:[...happenedPosts]
+  }));}catch(e){}
+}
+function loadLocalStats(){
+  try{
+    const d=JSON.parse(localStorage.getItem(LS_KEY)||'{}');
+    if(d.stats)Object.assign(stats,d.stats);
+    if(d.currentUser)currentUser=d.currentUser;
+    if(d.likedPosts)d.likedPosts.forEach(id=>likedPosts.add(id));
+    if(d.huggedPosts)d.huggedPosts.forEach(id=>huggedPosts.add(id));
+    if(d.happenedPosts)d.happenedPosts.forEach(id=>happenedPosts.add(id));
+  }catch(e){}
 }
 
-renderFeed();
+// ─── SHARE MODAL ─────────────────────────────────────────
+function openShareModal(postId,isAdult,e){
+  if(e)e.stopPropagation();
+  const baseUrl=window.location.href.split('?')[0].split('#')[0];
+  const shareUrl=baseUrl+'?post='+postId+(isAdult?'&adult=1':'');
+  document.getElementById('shareUrlInput').value=shareUrl;
+  document.getElementById('shareModal').style.display='flex';
+}
+function closeShareModal(){document.getElementById('shareModal').style.display='none';}
+function copyShareUrl(){
+  const input=document.getElementById('shareUrlInput');
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(input.value).then(()=>showToast('🔗 Link copiado al portapapeles'));
+  } else {input.select();document.execCommand('copy');showToast('🔗 Link copiado al portapapeles');}
+  closeShareModal();
+}
+
+// ─── HELPERS ─────────────────────────────────────────────
+function tsToAgo(ts){
+  if(!ts)return 'ahora mismo';
+  const secs=Math.floor((Date.now()-ts.toMillis())/1000);
+  if(secs<60)return 'hace un momento';
+  if(secs<3600)return 'hace '+Math.floor(secs/60)+' min';
+  if(secs<86400)return 'hace '+Math.floor(secs/3600)+'h';
+  return 'hace '+Math.floor(secs/86400)+'d';
+}
+
+// ─── INIT ─────────────────────────────────────────────────
+window._sessionId = Math.random().toString(36).slice(2);
+loadLocalStats();
+if(currentUser){updateProfilePill();updateComposeBadge();}
 initChallenge();
 
-// Deep-link: scroll to shared post
-(function(){
-  const params=new URLSearchParams(window.location.search);
-  const sharedId=parseInt(params.get('post'));
-  const isAdultParam=params.get('adult')==='1';
-  if(!sharedId)return;
-  setTimeout(()=>{
-    if(isAdultParam){
-      // would need adultUnlocked; just scroll if available
-      const el=document.getElementById('card-'+sharedId);
-      if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.style.boxShadow='0 0 0 2px rgba(192,132,252,0.4)';}
-    } else {
-      const el=document.getElementById('card-'+sharedId);
-      if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.style.boxShadow='0 0 0 2px rgba(192,132,252,0.4)';}
-      else showToast('💜 Esta publicación ya no está disponible');
-    }
-  },500);
-})();
+// Loader de feed
+document.getElementById('feed').innerHTML='<div style="text-align:center;padding:40px;color:var(--muted);font-size:0.9rem;">🌊 Cargando desahogos...</div>';
+
+// ── Listener en tiempo real: POSTS ──
+const postsQuery=query(collection(db,'posts'),orderBy('createdAt','desc'));
+onSnapshot(postsQuery,(snapshot)=>{
+  posts=[];adultPosts=[];
+  snapshot.forEach(d=>{
+    const p={...d.data(),id:d.id,time:tsToAgo(d.data().createdAt)};
+    if(p.isAdult)adultPosts.push(p);else posts.push(p);
+  });
+  renderFeed();
+  renderAdultFeed();
+});
+
+// ── Listener en tiempo real: VELAS ──
+const candlesQuery=query(collection(db,'candles'),orderBy('createdAt','desc'));
+onSnapshot(candlesQuery,(snapshot)=>{
+  candles=snapshot.docs.map(d=>({...d.data(),id:d.id,time:tsToAgo(d.data().createdAt)}));
+  renderCandles();
+});
+
+// ── Exponer funciones al HTML (necesario con type="module") ──
+window.publishPost=publishPost;
+window.publishAdultPost=publishAdultPost;
+window.toggleHug=toggleHug;
+window.toggleLike=toggleLike;
+window.toggleHappened=toggleHappened;
+window.toggleReply=toggleReply;
+window.sendReply=sendReply;
+window.deletePost=deletePost;
+window.lightCandle=lightCandle;
+window.openShareModal=openShareModal;
+window.closeShareModal=closeShareModal;
+window.copyShareUrl=copyShareUrl;
+window.switchTab=switchTab;
+window.openProfileModal=openProfileModal;
+window.closeProfileModal=closeProfileModal;
+window.createProfile=createProfile;
+window.logoutUser=logoutUser;
+window.pickAvatar=pickAvatar;
+window.selectMood=selectMood;
+window.filterFeed=filterFeed;
+window.filterAdult=filterAdult;
+window.searchPosts=searchPosts;
+window.openAdultGate=openAdultGate;
+window.closeGate=closeGate;
+window.toggleGateBtn=toggleGateBtn;
+window.enterAdultZone=enterAdultZone;
+window.openSubModal=openSubModal;
+window.closeSubModal=closeSubModal;
+window.updateDonation=updateDonation;
+window.selectPlan=selectPlan;
+window.giftSub=giftSub;
+window.newPrompt=newPrompt;
+window.toggleSound=toggleSound;
+window.joinChallenge=joinChallenge;
+window.closeCrisis=closeCrisis;
 </script>
 </body>
 </html>
