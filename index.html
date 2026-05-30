@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Desahógate — Un espacio para ti</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0e12;--surface:#13151c;--surface2:#1a1d27;--border:rgba(255,255,255,0.07);
+  --accent:#c084fc;--accent2:#f472b6;--accent3:#38bdf8;--text:#e8e8f0;--muted:#6b6f84;
+  --warm:#fbbf24;--red:#f87171;--orange:#fb923c;--green:#34d399;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;font-size:16px;}
+body::before{content:'';position:fixed;inset:0;background:
+  radial-gradient(ellipse 60% 50% at 20% 20%,rgba(192,132,252,0.08) 0%,transparent 60%),
+  radial-gradient(ellipse 50% 40% at 80% 80%,rgba(244,114,182,0.07) 0%,transparent 60%),
+  radial-gradient(ellipse 40% 60% at 50% 50%,rgba(56,189,248,0.04) 0%,transparent 70%);
+  pointer-events:none;z-index:0;}
+
+/* WRAPPER */
+.wrapper{position:relative;z-index:2;max-width:680px;margin:0 auto;padding:0 16px 100px;}
+
+/* HEADER */
+header{padding:40px 0 28px;text-align:center;animation:fadeDown 0.8s ease both;}
+.logo-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px;}
+.logo-dot{width:9px;height:9px;background:var(--accent);border-radius:50%;box-shadow:0 0 14px var(--accent);animation:pulse 3s ease infinite;flex-shrink:0;}
+@keyframes pulse{0%,100%{box-shadow:0 0 14px var(--accent);transform:scale(1);}50%{box-shadow:0 0 28px var(--accent),0 0 60px rgba(192,132,252,0.3);transform:scale(1.2);}}
+h1{font-family:'Playfair Display',serif;font-size:clamp(1.9rem,6vw,3rem);font-weight:700;line-height:1.1;
+  background:linear-gradient(135deg,var(--text) 0%,var(--accent) 50%,var(--accent2) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.tagline{color:var(--muted);font-size:0.9rem;font-weight:300;line-height:1.6;max-width:380px;margin:8px auto 0;}
+.tagline em{color:rgba(232,232,240,0.45);font-style:italic;}
+
+/* PROFILE PILL in header */
+.header-profile{position:absolute;top:20px;right:16px;z-index:10;}
+.profile-pill{display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--border);
+  border-radius:999px;padding:7px 13px 7px 9px;cursor:pointer;transition:all 0.2s ease;font-size:0.82rem;color:var(--muted);}
+.profile-pill:hover{border-color:rgba(192,132,252,0.3);color:var(--text);}
+.profile-pill .p-avatar{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.85rem;background:rgba(192,132,252,0.15);}
+.profile-pill .p-name{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* TABS - mobile scrollable */
+.tabs{display:flex;gap:3px;background:var(--surface);border:1px solid var(--border);border-radius:13px;
+  padding:4px;margin:24px 0 18px;animation:fadeUp 0.8s 0.2s ease both;overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex:0 0 auto;padding:9px 13px;border:none;background:transparent;color:var(--muted);
+  font-family:'DM Sans',sans-serif;font-size:0.8rem;font-weight:500;border-radius:9px;cursor:pointer;
+  transition:all 0.22s ease;white-space:nowrap;}
+.tab.active{background:var(--surface2);color:var(--text);box-shadow:0 1px 8px rgba(0,0,0,0.4);}
+.tab:hover:not(.active){color:var(--text);}
+.tab-18{color:#fb923c !important;}
+.tab-18.active{background:rgba(251,146,60,0.12)!important;}
+
+/* COMPOSE */
+.compose-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;
+  margin-bottom:18px;animation:fadeUp 0.8s 0.3s ease both;transition:border-color 0.3s ease;}
+.compose-card:focus-within{border-color:rgba(192,132,252,0.25);box-shadow:0 0 0 1px rgba(192,132,252,0.1),0 6px 24px rgba(0,0,0,0.25);}
+.compose-header{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+.anon-badge{display:flex;align-items:center;gap:5px;background:rgba(192,132,252,0.1);
+  border:1px solid rgba(192,132,252,0.2);border-radius:999px;padding:4px 11px;
+  font-size:0.75rem;color:var(--accent);font-weight:500;}
+.user-badge{background:rgba(52,211,153,0.1);border-color:rgba(52,211,153,0.25);color:var(--green);}
+.compose-hint{color:var(--muted);font-size:0.78rem;margin-left:auto;}
+textarea{width:100%;background:transparent;border:none;outline:none;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:0.95rem;font-weight:300;line-height:1.7;
+  resize:none;min-height:100px;caret-color:var(--accent);}
+textarea::placeholder{color:var(--muted);}
+.compose-footer{display:flex;align-items:center;justify-content:space-between;margin-top:14px;
+  padding-top:14px;border-top:1px solid var(--border);flex-wrap:wrap;gap:8px;}
+.mood-selector{display:flex;gap:5px;flex-wrap:wrap;}
+.mood-btn{background:transparent;border:1px solid var(--border);border-radius:999px;padding:5px 10px;
+  font-size:0.77rem;color:var(--muted);cursor:pointer;transition:all 0.2s ease;font-family:'DM Sans',sans-serif;}
+.mood-btn:hover,.mood-btn.selected{border-color:var(--accent);color:var(--accent);background:rgba(192,132,252,0.08);}
+.adult-compose .mood-btn:hover,.adult-compose .mood-btn.selected{border-color:var(--orange);color:var(--orange);background:rgba(251,146,60,0.08);}
+.send-row{display:flex;align-items:center;gap:7px;}
+.char-count{color:var(--muted);font-size:0.75rem;}
+.send-btn{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:999px;
+  padding:9px 20px;color:white;font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:500;
+  cursor:pointer;transition:all 0.22s ease;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.send-btn:hover{transform:translateY(-1px);box-shadow:0 5px 18px rgba(192,132,252,0.35);}
+.send-btn:active{transform:translateY(0);}
+.send-btn.adult-send{background:linear-gradient(135deg,#fb923c,#f43f5e);}
+.send-btn.adult-send:hover{box-shadow:0 5px 18px rgba(251,146,60,0.35);}
+.send-btn svg{width:13px;height:13px;}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:5px;margin-bottom:16px;flex-wrap:wrap;animation:fadeUp 0.8s 0.4s ease both;}
+.filter-chip{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:5px 12px;
+  font-size:0.77rem;color:var(--muted);cursor:pointer;transition:all 0.2s ease;font-family:'DM Sans',sans-serif;}
+.filter-chip.active,.filter-chip:hover{border-color:rgba(192,132,252,0.3);color:var(--text);background:rgba(192,132,252,0.06);}
+
+/* SEARCH BAR */
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:9px 14px;margin-bottom:14px;transition:border-color 0.2s ease;}
+.search-bar:focus-within{border-color:rgba(192,132,252,0.25);}
+.search-bar svg{width:15px;height:15px;color:var(--muted);flex-shrink:0;}
+.search-bar input{background:transparent;border:none;outline:none;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:0.88rem;width:100%;}
+.search-bar input::placeholder{color:var(--muted);}
+
+/* CARDS */
+.feed{display:flex;flex-direction:column;gap:12px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;
+  transition:all 0.22s ease;animation:fadeUp 0.6s ease both;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,var(--accent),var(--accent2));opacity:0;transition:opacity 0.22s ease;}
+.card:hover{border-color:rgba(192,132,252,0.18);transform:translateY(-1px);box-shadow:0 6px 24px rgba(0,0,0,0.22);}
+.card:hover::before{opacity:1;}
+.card.adult-card::before{background:linear-gradient(180deg,#fb923c,#f43f5e);}
+.card.adult-card:hover{border-color:rgba(251,146,60,0.2);}
+.card.own-card{border-color:rgba(52,211,153,0.15);}
+.card.own-card::before{background:linear-gradient(180deg,var(--green),var(--accent3));opacity:0.6;}
+.card-meta{display:flex;align-items:center;gap:7px;margin-bottom:11px;flex-wrap:wrap;}
+.avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0;}
+.card-author{font-size:0.78rem;color:var(--muted);}
+.card-author.is-user{color:var(--green);font-weight:500;}
+.card-time{font-size:0.72rem;color:rgba(107,111,132,0.6);margin-left:auto;}
+.mood-tag{display:inline-flex;align-items:center;gap:4px;font-size:0.71rem;padding:2px 8px;border-radius:999px;font-weight:500;border:1px solid;}
+.card-text{font-size:0.93rem;line-height:1.72;color:rgba(232,232,240,0.85);font-weight:300;margin-bottom:14px;}
+.card-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.action-btn{background:transparent;border:none;color:var(--muted);font-family:'DM Sans',sans-serif;
+  font-size:0.78rem;cursor:pointer;display:flex;align-items:center;gap:4px;padding:4px 0;transition:color 0.2s ease;}
+.action-btn:hover{color:var(--text);}
+.action-btn.liked{color:var(--accent2);}
+.action-btn.hugged{color:var(--warm);}
+.action-btn svg{width:13px;height:13px;}
+.happened-btn{background:var(--surface2);border:1px solid var(--border);border-radius:999px;
+  padding:4px 11px;font-size:0.75rem;color:var(--muted);cursor:pointer;
+  transition:all 0.2s ease;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:4px;}
+.happened-btn:hover{border-color:rgba(56,189,248,0.3);color:var(--accent3);}
+.happened-btn.happened{border-color:rgba(56,189,248,0.4);color:var(--accent3);background:rgba(56,189,248,0.08);}
+.delete-btn{margin-left:auto;background:transparent;border:none;color:rgba(107,111,132,0.4);
+  font-size:0.72rem;cursor:pointer;padding:3px 6px;border-radius:6px;transition:all 0.2s ease;font-family:'DM Sans',sans-serif;}
+.delete-btn:hover{color:var(--red);background:rgba(248,113,113,0.08);}
+
+/* REPLY */
+.reply-section{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:none;}
+.reply-section.open{display:block;animation:fadeUp 0.3s ease;}
+.reply-input{display:flex;gap:7px;align-items:flex-start;}
+.reply-input textarea{flex:1;min-height:52px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:8px 12px;font-size:0.84rem;color:var(--text);font-family:'DM Sans',sans-serif;
+  resize:none;outline:none;transition:border-color 0.2s ease;}
+.reply-input textarea:focus{border-color:rgba(192,132,252,0.3);}
+.reply-send{background:var(--surface2);border:1px solid rgba(192,132,252,0.2);border-radius:9px;
+  padding:8px 12px;color:var(--accent);cursor:pointer;font-size:0.78rem;font-family:'DM Sans',sans-serif;
+  transition:all 0.2s ease;white-space:nowrap;}
+.reply-send:hover{background:rgba(192,132,252,0.1);}
+.replies-list{margin-top:10px;display:flex;flex-direction:column;gap:7px;}
+.reply{display:flex;gap:7px;padding:8px 10px;background:var(--surface2);border-radius:9px;}
+.reply-avatar{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:0.68rem;flex-shrink:0;background:rgba(192,132,252,0.12);}
+.reply-author{font-size:0.7rem;color:var(--muted);margin-bottom:2px;}
+.reply-text{font-size:0.84rem;color:rgba(232,232,240,0.8);line-height:1.5;}
+
+/* NOTIF BADGE */
+.notif-dot{width:7px;height:7px;background:var(--accent2);border-radius:50%;display:inline-block;margin-left:3px;animation:pulse 2s ease infinite;}
+
+/* AI RESPONSE */
+.ai-response{margin-top:12px;padding:12px 14px;background:linear-gradient(135deg,rgba(192,132,252,0.06),rgba(244,114,182,0.04));
+  border:1px solid rgba(192,132,252,0.14);border-radius:12px;animation:fadeUp 0.4s ease;}
+.ai-header{display:flex;align-items:center;gap:7px;margin-bottom:6px;}
+.ai-dot{width:7px;height:7px;background:var(--accent);border-radius:50%;animation:pulse 2s ease infinite;}
+.ai-label{font-size:0.72rem;color:var(--accent);font-weight:500;}
+.ai-text{font-size:0.88rem;color:rgba(232,232,240,0.72);line-height:1.68;font-style:italic;}
+.ai-loading{display:flex;gap:4px;align-items:center;padding:2px 0;}
+.ai-loading span{width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:0.4;animation:blink 1.2s ease infinite;}
+.ai-loading span:nth-child(2){animation-delay:0.2s;}
+.ai-loading span:nth-child(3){animation-delay:0.4s;}
+@keyframes blink{0%,100%{opacity:0.2;transform:scale(0.8);}50%{opacity:1;transform:scale(1.1);}}
+
+/* NOTIFICATIONS PANEL */
+.notif-panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:16px;animation:fadeUp 0.4s ease;}
+.notif-panel h3{font-size:1rem;margin-bottom:12px;font-weight:500;}
+.notif-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);align-items:flex-start;}
+.notif-item:last-child{border-bottom:none;}
+.notif-icon{font-size:1.1rem;flex-shrink:0;margin-top:1px;}
+.notif-body{flex:1;}
+.notif-msg{font-size:0.84rem;color:rgba(232,232,240,0.8);line-height:1.5;}
+.notif-msg strong{color:var(--text);}
+.notif-time{font-size:0.7rem;color:var(--muted);margin-top:3px;}
+.notif-unread{background:rgba(192,132,252,0.05);border-radius:10px;padding:8px 10px;margin:-8px -10px;margin-bottom:0;}
+
+/* CANDLES */
+.candles-subtitle{color:var(--muted);font-size:0.84rem;margin-bottom:16px;line-height:1.6;}
+.candle-compose{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:18px;transition:border-color 0.3s ease;}
+.candle-compose:focus-within{border-color:rgba(251,191,36,0.25);}
+.candle-footer{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+.light-btn{background:linear-gradient(135deg,var(--warm),var(--orange));border:none;border-radius:999px;
+  padding:9px 20px;color:#1a1200;font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:600;
+  cursor:pointer;transition:all 0.22s ease;display:flex;align-items:center;gap:6px;}
+.light-btn:hover{transform:translateY(-1px);box-shadow:0 5px 18px rgba(251,191,36,0.35);}
+.candles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;}
+.candle-card{background:var(--surface);border:1px solid rgba(251,191,36,0.1);border-radius:14px;
+  padding:16px 14px;text-align:center;transition:all 0.22s ease;animation:fadeUp 0.5s ease both;}
+.candle-card:hover{border-color:rgba(251,191,36,0.25);transform:translateY(-2px);box-shadow:0 5px 20px rgba(251,191,36,0.07);}
+.candle-flame{font-size:1.8rem;margin-bottom:7px;display:block;animation:flicker 3s ease infinite;}
+@keyframes flicker{0%,100%{transform:scale(1) rotate(-1deg);}33%{transform:scale(1.05) rotate(1deg);}66%{transform:scale(0.97) rotate(-0.5deg);}}
+.candle-for{font-size:0.7rem;color:var(--muted);margin-bottom:4px;}
+.candle-name{font-size:0.86rem;font-weight:500;color:var(--text);margin-bottom:5px;}
+.candle-msg{font-size:0.75rem;color:var(--muted);line-height:1.5;font-style:italic;}
+.candle-time{font-size:0.68rem;color:var(--warm);margin-top:7px;}
+
+/* BADGES */
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;}
+.badge-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;gap:12px;align-items:flex-start;}
+.badge-card.earned{border-color:rgba(251,191,36,0.3);background:rgba(251,191,36,0.03);}
+.badge-emoji{font-size:1.8rem;filter:grayscale(1) opacity(0.25);flex-shrink:0;}
+.badge-card.earned .badge-emoji{filter:none;}
+.badge-info{flex:1;}
+.badge-name{font-size:0.88rem;font-weight:500;color:var(--muted);}
+.badge-card.earned .badge-name{color:var(--warm);}
+.badge-desc{font-size:0.74rem;color:var(--muted);margin-top:3px;line-height:1.4;}
+.badge-status{font-size:0.68rem;margin-top:6px;color:rgba(107,111,132,0.5);}
+.badge-card.earned .badge-status{color:var(--warm);}
+
+/* PROFILE MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(13,14,18,0.88);z-index:300;
+  display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn 0.25s ease;}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:22px;
+  padding:32px 28px;max-width:400px;width:100%;position:relative;}
+.modal-close{position:absolute;top:16px;right:16px;background:transparent;border:none;
+  color:var(--muted);cursor:pointer;font-size:1.2rem;padding:4px;line-height:1;}
+.modal-close:hover{color:var(--text);}
+.modal-title{font-family:'Playfair Display',serif;font-size:1.5rem;margin-bottom:6px;
+  background:linear-gradient(135deg,var(--text),var(--accent));-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text;}
+.modal-sub{color:var(--muted);font-size:0.84rem;margin-bottom:22px;line-height:1.5;}
+.avatar-picker{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;justify-content:center;}
+.av-opt{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;cursor:pointer;background:var(--surface2);border:2px solid transparent;transition:all 0.2s ease;}
+.av-opt:hover{border-color:var(--accent);}
+.av-opt.selected{border-color:var(--accent);background:rgba(192,132,252,0.15);}
+.field-label{font-size:0.78rem;color:var(--muted);margin-bottom:6px;display:block;}
+.text-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:11px;
+  padding:10px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.9rem;outline:none;
+  transition:border-color 0.2s ease;margin-bottom:14px;}
+.text-input:focus{border-color:rgba(192,132,252,0.3);}
+.text-input::placeholder{color:var(--muted);}
+.modal-btn{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;
+  border-radius:999px;padding:11px;color:white;font-family:'DM Sans',sans-serif;font-size:0.9rem;
+  font-weight:500;cursor:pointer;transition:all 0.22s ease;margin-top:4px;}
+.modal-btn:hover{transform:translateY(-1px);box-shadow:0 5px 18px rgba(192,132,252,0.3);}
+.modal-btn.danger{background:rgba(248,113,113,0.15);color:var(--red);border:1px solid rgba(248,113,113,0.2);}
+.modal-btn.danger:hover{background:rgba(248,113,113,0.25);box-shadow:none;}
+.modal-divider{height:1px;background:var(--border);margin:16px 0;}
+.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+.p-stat{background:var(--surface2);border-radius:10px;padding:10px;text-align:center;}
+.p-stat-num{font-size:1.2rem;font-weight:600;color:var(--accent);}
+.p-stat-lbl{font-size:0.68rem;color:var(--muted);margin-top:2px;}
+
+/* EXIT POPUP */
+.exit-popup{position:fixed;inset:0;background:rgba(13,14,18,0.92);z-index:400;
+  display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn 0.3s ease;}
+.exit-box{background:var(--surface);border:1px solid rgba(192,132,252,0.2);border-radius:22px;
+  padding:36px 28px;max-width:380px;width:100%;text-align:center;}
+.exit-icon{font-size:2.8rem;margin-bottom:14px;display:block;animation:float 3s ease infinite;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+.exit-title{font-family:'Playfair Display',serif;font-size:1.6rem;margin-bottom:8px;color:var(--text);}
+.exit-quote{color:var(--muted);font-size:0.9rem;line-height:1.7;margin-bottom:22px;font-style:italic;}
+.exit-actions{display:flex;gap:8px;flex-direction:column;}
+.exit-stay{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:999px;
+  padding:12px;color:white;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:500;cursor:pointer;transition:all 0.22s ease;}
+.exit-stay:hover{transform:translateY(-1px);box-shadow:0 5px 18px rgba(192,132,252,0.3);}
+.exit-leave{background:transparent;border:1px solid var(--border);border-radius:999px;
+  padding:11px;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.85rem;cursor:pointer;transition:all 0.2s ease;}
+.exit-leave:hover{color:var(--text);border-color:rgba(255,255,255,0.15);}
+
+/* +18 GATE */
+.gate-overlay{position:fixed;inset:0;background:rgba(13,14,18,0.96);z-index:200;
+  display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn 0.3s ease;}
+.gate-box{background:var(--surface);border:1px solid rgba(251,146,60,0.22);border-radius:22px;
+  padding:36px 28px;text-align:center;max-width:400px;width:100%;}
+.gate-icon{font-size:2.8rem;margin-bottom:14px;display:block;}
+.gate-title{font-family:'Playfair Display',serif;font-size:1.7rem;margin-bottom:8px;color:var(--orange);}
+.gate-text{color:var(--muted);font-size:0.88rem;line-height:1.7;margin-bottom:20px;}
+.gate-check{display:flex;align-items:flex-start;gap:9px;text-align:left;margin-bottom:18px;
+  background:var(--surface2);border-radius:11px;padding:12px;}
+.gate-check input{width:17px;height:17px;margin-top:2px;flex-shrink:0;cursor:pointer;accent-color:var(--orange);}
+.gate-check label{font-size:0.83rem;color:rgba(232,232,240,0.65);line-height:1.5;cursor:pointer;}
+.gate-enter{background:linear-gradient(135deg,#fb923c,#f43f5e);border:none;border-radius:999px;
+  padding:12px 32px;color:white;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:600;
+  cursor:pointer;transition:all 0.22s ease;width:100%;margin-bottom:9px;opacity:0.4;pointer-events:none;}
+.gate-enter.ready{opacity:1;pointer-events:auto;}
+.gate-enter.ready:hover{transform:translateY(-1px);box-shadow:0 7px 22px rgba(251,146,60,0.32);}
+.gate-cancel{background:transparent;border:none;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.82rem;cursor:pointer;padding:5px;}
+
+/* ABOUT */
+.about-banner{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:24px;margin-bottom:18px;text-align:center;}
+.about-banner h2{font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:8px;
+  background:linear-gradient(135deg,var(--text),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.about-banner p{color:var(--muted);font-size:0.87rem;line-height:1.7;max-width:480px;margin:0 auto 10px;}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;text-align:left;margin-top:16px;}
+.rule{background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:12px;}
+.rule-icon{font-size:1.1rem;margin-bottom:5px;}
+.rule-title{font-size:0.81rem;font-weight:500;color:var(--text);margin-bottom:2px;}
+.rule-desc{font-size:0.73rem;color:var(--muted);line-height:1.45;}
+
+/* ADULT */
+.adult-header-bar{display:flex;align-items:center;gap:9px;margin-bottom:16px;padding:10px 14px;
+  background:rgba(251,146,60,0.05);border:1px solid rgba(251,146,60,0.14);border-radius:12px;}
+.adult-header-bar span{font-size:0.82rem;color:var(--orange);}
+.adult-filter{display:flex;gap:5px;margin-bottom:16px;flex-wrap:wrap;}
+.adult-chip{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:5px 12px;
+  font-size:0.77rem;color:var(--muted);cursor:pointer;transition:all 0.2s ease;font-family:'DM Sans',sans-serif;}
+.adult-chip.active,.adult-chip:hover{border-color:rgba(251,146,60,0.3);color:var(--orange);background:rgba(251,146,60,0.06);}
+
+/* MOOD COLORS */
+.mood-tristeza{color:var(--accent3);border-color:rgba(56,189,248,0.3);background:rgba(56,189,248,0.06);}
+.mood-ansiedad{color:var(--orange);border-color:rgba(251,146,60,0.3);background:rgba(251,146,60,0.06);}
+.mood-soledad{color:var(--accent);border-color:rgba(192,132,252,0.3);background:rgba(192,132,252,0.06);}
+.mood-rabia{color:var(--red);border-color:rgba(248,113,113,0.3);background:rgba(248,113,113,0.06);}
+.mood-gratitud{color:var(--warm);border-color:rgba(251,191,36,0.3);background:rgba(251,191,36,0.06);}
+.mood-confusion{color:var(--accent2);border-color:rgba(244,114,182,0.3);background:rgba(244,114,182,0.06);}
+.mood-deseo{color:#f472b6;border-color:rgba(244,114,182,0.4);background:rgba(244,114,182,0.08);}
+.mood-nostalgia{color:#a78bfa;border-color:rgba(167,139,250,0.3);background:rgba(167,139,250,0.06);}
+.mood-secreto{color:var(--green);border-color:rgba(52,211,153,0.3);background:rgba(52,211,153,0.06);}
+.avatar-tristeza{background:rgba(56,189,248,0.12);}
+.avatar-ansiedad{background:rgba(251,146,60,0.12);}
+.avatar-soledad{background:rgba(192,132,252,0.12);}
+.avatar-rabia{background:rgba(248,113,113,0.12);}
+.avatar-gratitud{background:rgba(251,191,36,0.12);}
+.avatar-confusion{background:rgba(244,114,182,0.12);}
+.avatar-deseo{background:rgba(244,114,182,0.15);}
+.avatar-nostalgia{background:rgba(167,139,250,0.12);}
+.avatar-secreto{background:rgba(52,211,153,0.12);}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:48px 20px;color:var(--muted);display:none;}
+.empty-state.visible{display:block;animation:fadeUp 0.5s ease;}
+.empty-state-icon{font-size:2.2rem;margin-bottom:10px;}
+.empty-state h3{font-family:'Playfair Display',serif;color:var(--text);margin-bottom:5px;font-size:1.15rem;}
+.empty-state p{font-size:0.84rem;}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--surface2);border:1px solid rgba(192,132,252,0.2);border-radius:999px;
+  padding:10px 20px;font-size:0.84rem;color:var(--text);opacity:0;transition:all 0.32s ease;
+  z-index:500;pointer-events:none;white-space:nowrap;box-shadow:0 6px 28px rgba(0,0,0,0.4);max-width:calc(100vw - 32px);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* SCROLL TOP */
+.scroll-top{position:fixed;bottom:22px;right:16px;width:38px;height:38px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;opacity:0;transition:all 0.3s ease;z-index:50;color:var(--muted);}
+.scroll-top.visible{opacity:1;}
+.scroll-top svg{width:14px;height:14px;}
+
+@keyframes fadeDown{from{opacity:0;transform:translateY(-18px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+/* ─── MOOD BACKGROUND OVERLAY ─── */
+.mood-bg{position:fixed;inset:0;pointer-events:none;z-index:1;transition:all 1.2s ease;opacity:0;}
+.mood-bg.active{opacity:1;}
+.mood-bg.tristeza{background:radial-gradient(ellipse 80% 60% at 50% 100%,rgba(56,189,248,0.07) 0%,transparent 70%);}
+.mood-bg.rabia{background:radial-gradient(ellipse 80% 60% at 50% 100%,rgba(248,113,113,0.08) 0%,transparent 70%);animation:ragePulse 2s ease infinite;}
+.mood-bg.soledad{background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(192,132,252,0.07) 0%,transparent 70%);}
+.mood-bg.ansiedad{background:radial-gradient(ellipse 60% 80% at 30% 50%,rgba(251,146,60,0.07) 0%,transparent 70%);}
+.mood-bg.gratitud{background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(251,191,36,0.07) 0%,transparent 70%);}
+@keyframes ragePulse{0%,100%{opacity:1;}50%{opacity:0.6;}}
+
+/* ─── PARTICLES (gratitude) ─── */
+.particle{position:fixed;pointer-events:none;z-index:1;font-size:1rem;animation:particleFly 3s ease forwards;}
+@keyframes particleFly{0%{opacity:1;transform:translateY(0) scale(1);}100%{opacity:0;transform:translateY(-120px) scale(0.3);}}
+
+/* ─── RAIN (tristeza/soledad) ─── */
+.rain-drop{position:fixed;pointer-events:none;z-index:1;width:1px;background:linear-gradient(transparent,rgba(56,189,248,0.3));animation:rainFall linear forwards;}
+@keyframes rainFall{0%{opacity:0.8;}100%{opacity:0;transform:translateY(100vh);}}
+
+/* ─── SHAKE (rabia) ─── */
+@keyframes shake{0%,100%{transform:translateX(0);}15%{transform:translateX(-4px);}30%{transform:translateX(4px);}45%{transform:translateX(-3px);}60%{transform:translateX(3px);}75%{transform:translateX(-1px);}90%{transform:translateX(1px);}}
+.shake{animation:shake 0.5s ease;}
+
+/* ─── CRISIS MODE BANNER ─── */
+.crisis-banner{position:fixed;bottom:70px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:linear-gradient(135deg,rgba(248,113,113,0.15),rgba(251,146,60,0.12));
+  border:1px solid rgba(248,113,113,0.35);border-radius:16px;padding:14px 18px;
+  max-width:calc(100vw - 32px);width:400px;z-index:100;opacity:0;pointer-events:none;
+  transition:all 0.4s ease;box-shadow:0 8px 32px rgba(0,0,0,0.4);}
+.crisis-banner.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}
+.crisis-title{font-size:0.85rem;font-weight:600;color:var(--red);margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+.crisis-text{font-size:0.78rem;color:rgba(232,232,240,0.75);line-height:1.6;margin-bottom:10px;}
+.crisis-links{display:flex;gap:7px;flex-wrap:wrap;}
+.crisis-link{background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.25);border-radius:999px;
+  padding:5px 12px;font-size:0.74rem;color:var(--red);cursor:pointer;transition:all 0.2s ease;font-family:'DM Sans',sans-serif;}
+.crisis-link:hover{background:rgba(248,113,113,0.22);}
+.crisis-close{position:absolute;top:9px;right:10px;background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:0.9rem;line-height:1;padding:2px 5px;}
+
+/* ─── WRITING PROMPT ─── */
+.prompt-chip{display:inline-flex;align-items:center;gap:5px;background:rgba(192,132,252,0.07);
+  border:1px solid rgba(192,132,252,0.15);border-radius:999px;padding:4px 12px;
+  font-size:0.76rem;color:rgba(192,132,252,0.6);cursor:pointer;transition:all 0.2s ease;
+  margin-bottom:10px;font-style:italic;}
+.prompt-chip:hover{border-color:rgba(192,132,252,0.3);color:var(--accent);}
+.prompt-chip svg{width:11px;height:11px;flex-shrink:0;}
+
+/* ─── FREE WRITING TIMER ─── */
+.timer-btn{background:transparent;border:1px solid var(--border);border-radius:999px;
+  padding:5px 12px;font-size:0.77rem;color:var(--muted);cursor:pointer;transition:all 0.2s ease;
+  font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:4px;}
+.timer-btn:hover{border-color:rgba(56,189,248,0.3);color:var(--accent3);}
+.timer-bar{height:3px;background:rgba(192,132,252,0.15);border-radius:999px;margin-top:10px;overflow:hidden;display:none;}
+.timer-bar.active{display:block;}
+.timer-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px;
+  transition:width 1s linear;width:0%;}
+.timer-label{font-size:0.72rem;color:var(--accent);margin-top:5px;display:none;text-align:center;}
+.timer-label.active{display:block;}
+#mainTextarea.timer-mode{caret-color:var(--accent);border-left:2px solid rgba(192,132,252,0.4);}
+
+/* ─── SOUNDSCAPE ─── */
+.sound-bar{display:flex;align-items:center;gap:7px;margin-bottom:14px;flex-wrap:wrap;}
+.sound-btn{background:var(--surface);border:1px solid var(--border);border-radius:999px;
+  padding:6px 13px;font-size:0.77rem;color:var(--muted);cursor:pointer;transition:all 0.2s ease;
+  font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:5px;}
+.sound-btn:hover{border-color:rgba(192,132,252,0.25);color:var(--text);}
+.sound-btn.playing{border-color:rgba(56,189,248,0.4);color:var(--accent3);background:rgba(56,189,248,0.06);}
+.sound-btn svg{width:11px;height:11px;}
+.sound-wave{display:inline-flex;gap:2px;align-items:flex-end;height:12px;}
+.sound-wave span{width:2px;background:var(--accent3);border-radius:1px;animation:wave 0.8s ease infinite;}
+.sound-wave span:nth-child(1){height:4px;animation-delay:0s;}
+.sound-wave span:nth-child(2){height:8px;animation-delay:0.15s;}
+.sound-wave span:nth-child(3){height:6px;animation-delay:0.3s;}
+.sound-wave span:nth-child(4){height:10px;animation-delay:0.1s;}
+.sound-wave span:nth-child(5){height:5px;animation-delay:0.25s;}
+@keyframes wave{0%,100%{transform:scaleY(1);}50%{transform:scaleY(0.4);}}
+
+/* ─── EPHEMERAL BADGE ─── */
+.ephemeral-badge{display:inline-flex;align-items:center;gap:4px;font-size:0.69rem;
+  color:var(--orange);border:1px dashed rgba(251,146,60,0.4);border-radius:999px;padding:2px 8px;}
+.ephemeral-countdown{font-size:0.7rem;color:var(--muted);margin-left:auto;}
+
+/* ─── ECHO MATCH ─── */
+.echo-banner{background:linear-gradient(135deg,rgba(56,189,248,0.06),rgba(192,132,252,0.05));
+  border:1px solid rgba(56,189,248,0.15);border-radius:14px;padding:16px 18px;margin-bottom:16px;
+  animation:fadeUp 0.5s ease;}
+.echo-title{font-size:0.88rem;font-weight:500;color:var(--accent3);margin-bottom:5px;display:flex;align-items:center;gap:6px;}
+.echo-desc{font-size:0.79rem;color:var(--muted);line-height:1.5;margin-bottom:12px;}
+.echo-moods{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.echo-mood{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:5px 12px;
+  font-size:0.76rem;color:var(--muted);cursor:pointer;transition:all 0.2s ease;font-family:'DM Sans',sans-serif;}
+.echo-mood.selected{border-color:rgba(56,189,248,0.4);color:var(--accent3);background:rgba(56,189,248,0.08);}
+.echo-match-btn{background:linear-gradient(135deg,var(--accent3),var(--accent));border:none;border-radius:999px;
+  padding:8px 18px;color:white;font-family:'DM Sans',sans-serif;font-size:0.82rem;font-weight:500;cursor:pointer;transition:all 0.22s ease;}
+.echo-match-btn:hover{transform:translateY(-1px);box-shadow:0 5px 16px rgba(56,189,248,0.3);}
+.echo-chat{margin-top:10px;background:var(--surface2);border-radius:11px;padding:12px;display:none;}
+.echo-chat.active{display:block;animation:fadeUp 0.4s ease;}
+.echo-msgs{max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;margin-bottom:10px;}
+.echo-msg{padding:7px 11px;border-radius:9px;font-size:0.83rem;line-height:1.5;max-width:85%;}
+.echo-msg.them{background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.12);color:rgba(232,232,240,0.8);align-self:flex-start;}
+.echo-msg.me{background:rgba(192,132,252,0.1);border:1px solid rgba(192,132,252,0.15);color:rgba(232,232,240,0.9);align-self:flex-end;}
+.echo-input-row{display:flex;gap:6px;}
+.echo-input-row input{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:7px 11px;
+  color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.83rem;outline:none;transition:border-color 0.2s;}
+.echo-input-row input:focus{border-color:rgba(56,189,248,0.3);}
+.echo-input-row button{background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.2);border-radius:8px;
+  padding:7px 12px;color:var(--accent3);cursor:pointer;font-size:0.78rem;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.echo-input-row button:hover{background:rgba(56,189,248,0.2);}
+.echo-timer-lbl{font-size:0.7rem;color:var(--muted);text-align:right;margin-bottom:6px;}
+
+/* ─── WEEKLY CHALLENGE ─── */
+.challenge-card{background:linear-gradient(135deg,rgba(251,191,36,0.05),rgba(52,211,153,0.04));
+  border:1px solid rgba(251,191,36,0.15);border-radius:16px;padding:18px;margin-bottom:16px;animation:fadeUp 0.5s ease;}
+.challenge-header{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.challenge-icon{font-size:1.4rem;}
+.challenge-label{font-size:0.72rem;font-weight:600;color:var(--warm);letter-spacing:0.05em;text-transform:uppercase;}
+.challenge-text{font-size:0.94rem;color:var(--text);line-height:1.6;margin-bottom:12px;font-style:italic;}
+.challenge-progress{height:5px;background:rgba(251,191,36,0.12);border-radius:999px;margin-bottom:8px;overflow:hidden;}
+.challenge-fill{height:100%;background:linear-gradient(90deg,var(--warm),var(--green));border-radius:999px;transition:width 0.8s ease;}
+.challenge-meta{display:flex;justify-content:space-between;align-items:center;font-size:0.74rem;color:var(--muted);}
+.challenge-join{background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.25);border-radius:999px;
+  padding:5px 14px;font-size:0.77rem;color:var(--warm);cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+.challenge-join:hover{background:rgba(251,191,36,0.18);}
+.challenge-join.joined{background:rgba(52,211,153,0.1);border-color:rgba(52,211,153,0.3);color:var(--green);}
+
+/* ─── GUARDIAN SUBSCRIPTION MODAL ─── */
+.sub-modal{position:fixed;inset:0;background:rgba(7,8,12,0.93);z-index:400;
+  display:flex;align-items:center;justify-content:center;padding:16px;animation:fadeIn 0.3s ease;overflow-y:auto;}
+.sub-box{background:linear-gradient(160deg,#13151c 0%,#0f1018 100%);
+  border:1px solid rgba(192,132,252,0.18);border-radius:26px;
+  max-width:460px;width:100%;position:relative;overflow:hidden;}
+/* shimmer top border */
+.sub-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent),var(--accent2),var(--accent3),transparent);
+  animation:shimmerBorder 3s linear infinite;}
+@keyframes shimmerBorder{0%{background-position:-200% 0;}100%{background-position:200% 0;}
+  0%{opacity:0.6;}50%{opacity:1;}100%{opacity:0.6;}}
+.sub-close{position:absolute;top:14px;right:16px;background:transparent;border:none;
+  color:var(--muted);cursor:pointer;font-size:1.1rem;padding:6px;z-index:2;line-height:1;}
+.sub-close:hover{color:var(--text);}
+
+/* HERO SECTION */
+.sub-hero{padding:32px 28px 20px;text-align:center;position:relative;}
+.sub-hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(192,132,252,0.1) 0%,transparent 70%);pointer-events:none;}
+.sub-flame{font-size:2.8rem;display:block;margin-bottom:8px;animation:subFlame 4s ease infinite;}
+@keyframes subFlame{0%,100%{transform:scale(1) rotate(-1deg);}33%{transform:scale(1.08) rotate(1.5deg);}66%{transform:scale(0.95) rotate(-0.5deg);}}
+.sub-eyebrow{font-size:0.68rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:6px;}
+.sub-title{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:700;line-height:1.1;margin-bottom:8px;
+  background:linear-gradient(135deg,var(--text) 0%,var(--accent) 45%,var(--accent2) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.sub-tagline{color:var(--muted);font-size:0.85rem;line-height:1.65;max-width:320px;margin:0 auto;}
+
+/* MEMBER CARD */
+.sub-card-wrap{padding:0 28px 20px;}
+.sub-member-card{background:linear-gradient(135deg,rgba(192,132,252,0.1),rgba(244,114,182,0.08),rgba(56,189,248,0.06));
+  border:1px solid rgba(192,132,252,0.2);border-radius:18px;padding:18px 20px;
+  display:flex;align-items:center;gap:14px;position:relative;overflow:hidden;margin-bottom:4px;}
+.sub-member-card::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 60%,rgba(192,132,252,0.05));pointer-events:none;}
+.sub-card-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,rgba(192,132,252,0.2),rgba(244,114,182,0.15));
+  display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0;
+  border:2px solid rgba(192,132,252,0.3);box-shadow:0 0 20px rgba(192,132,252,0.2);}
+.sub-card-info{flex:1;text-align:left;}
+.sub-card-role{font-size:0.7rem;color:var(--accent);font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:2px;}
+.sub-card-name{font-size:1rem;font-weight:600;color:var(--text);margin-bottom:2px;}
+.sub-card-days{font-size:0.72rem;color:var(--muted);}
+.sub-card-badge{background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:999px;
+  padding:3px 10px;font-size:0.68rem;color:white;font-weight:600;white-space:nowrap;align-self:flex-start;}
+
+/* IMPACT COUNTER */
+.sub-impact{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px;}
+.sub-impact-item{background:var(--surface2);border-radius:12px;padding:12px 8px;text-align:center;}
+.sub-impact-num{font-size:1.3rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.sub-impact-lbl{font-size:0.66rem;color:var(--muted);margin-top:3px;line-height:1.3;}
+
+/* RITUALS / PERKS */
+.sub-section-label{font-size:0.7rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:10px;padding:0 28px;}
+.sub-perks{display:flex;flex-direction:column;gap:6px;padding:0 28px;margin-bottom:20px;}
+.sub-perk{display:flex;align-items:flex-start;gap:11px;padding:11px 13px;
+  background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.045);
+  border-radius:12px;transition:all 0.2s ease;cursor:default;}
+.sub-perk:hover{border-color:rgba(192,132,252,0.15);background:rgba(192,132,252,0.04);}
+.sub-perk-icon{font-size:1.15rem;flex-shrink:0;margin-top:1px;}
+.sub-perk-text{flex:1;}
+.sub-perk-text strong{color:var(--text);display:block;font-size:0.84rem;margin-bottom:2px;}
+.sub-perk-text span{font-size:0.77rem;color:var(--muted);line-height:1.45;}
+.sub-perk-tag{font-size:0.63rem;background:rgba(192,132,252,0.12);border:1px solid rgba(192,132,252,0.2);
+  border-radius:999px;padding:1px 7px;color:var(--accent);white-space:nowrap;margin-top:3px;display:inline-block;}
+
+/* DONATION SLIDER */
+.sub-donation-wrap{padding:0 28px;margin-bottom:20px;}
+.sub-donation-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.sub-donation-lbl{font-size:0.78rem;color:var(--muted);}
+.sub-donation-amount{font-size:1.3rem;font-weight:700;color:var(--accent);}
+.sub-slider{width:100%;-webkit-appearance:none;height:4px;border-radius:999px;
+  background:linear-gradient(90deg,var(--accent) var(--pct,40%),rgba(255,255,255,0.08) var(--pct,40%));
+  outline:none;cursor:pointer;}
+.sub-slider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 0 10px rgba(192,132,252,0.5);cursor:pointer;}
+.sub-slider-hints{display:flex;justify-content:space-between;font-size:0.68rem;color:rgba(107,111,132,0.5);margin-top:5px;}
+.sub-donation-note{font-size:0.74rem;color:var(--muted);text-align:center;margin-top:8px;line-height:1.5;font-style:italic;}
+
+/* SOLIDARITY */
+.sub-solidarity{margin:0 28px 20px;background:linear-gradient(135deg,rgba(52,211,153,0.06),rgba(56,189,248,0.04));
+  border:1px solid rgba(52,211,153,0.15);border-radius:14px;padding:13px 14px;display:flex;gap:10px;align-items:flex-start;}
+.sub-solidarity-icon{font-size:1.2rem;flex-shrink:0;}
+.sub-solidarity-text{font-size:0.78rem;color:rgba(232,232,240,0.7);line-height:1.55;}
+.sub-solidarity-text strong{color:var(--green);display:block;margin-bottom:2px;font-size:0.81rem;}
+
+/* GIFT */
+.sub-gift-wrap{padding:0 28px;margin-bottom:20px;}
+.sub-gift-btn{width:100%;background:transparent;border:1px dashed rgba(251,191,36,0.3);border-radius:12px;
+  padding:11px;color:var(--warm);font-family:'DM Sans',sans-serif;font-size:0.82rem;cursor:pointer;
+  transition:all 0.2s ease;display:flex;align-items:center;justify-content:center;gap:6px;}
+.sub-gift-btn:hover{background:rgba(251,191,36,0.05);border-color:rgba(251,191,36,0.5);}
+
+/* PLANS */
+.sub-plans-wrap{padding:0 28px;margin-bottom:16px;}
+.sub-plans{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:0;}
+.sub-plan{background:var(--surface2);border:2px solid rgba(255,255,255,0.06);border-radius:14px;
+  padding:14px 12px;cursor:pointer;transition:all 0.22s ease;position:relative;text-align:center;}
+.sub-plan:hover{border-color:rgba(192,132,252,0.3);background:rgba(192,132,252,0.04);}
+.sub-plan.selected{border-color:rgba(192,132,252,0.5);background:rgba(192,132,252,0.07);
+  box-shadow:0 0 0 1px rgba(192,132,252,0.2);}
+.sub-plan-badge{position:absolute;top:-9px;left:50%;transform:translateX(-50%);
+  background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:999px;
+  padding:2px 10px;font-size:0.65rem;color:white;font-weight:700;white-space:nowrap;}
+.sub-plan-name{font-size:0.76rem;color:var(--muted);margin-bottom:5px;font-weight:500;}
+.sub-plan-price{font-size:1.5rem;font-weight:700;color:var(--text);line-height:1;}
+.sub-plan-period{font-size:0.68rem;color:var(--muted);margin-top:3px;}
+.sub-plan-save{font-size:0.67rem;color:var(--green);margin-top:4px;font-weight:500;}
+
+/* CTA */
+.sub-cta-wrap{padding:0 28px 28px;}
+.sub-cta{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;
+  border-radius:999px;padding:14px;color:white;font-family:'DM Sans',sans-serif;font-size:0.92rem;
+  font-weight:700;cursor:pointer;transition:all 0.22s ease;margin-bottom:10px;
+  display:flex;align-items:center;justify-content:center;gap:7px;}
+.sub-cta:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(192,132,252,0.4);}
+.sub-cta svg{width:14px;height:14px;}
+.sub-free-link{display:block;text-align:center;background:transparent;border:none;color:var(--muted);
+  font-size:0.79rem;cursor:pointer;font-family:'DM Sans',sans-serif;padding:4px;}
+.sub-free-link:hover{color:var(--text);}
+.sub-secure{display:flex;align-items:center;justify-content:center;gap:5px;
+  font-size:0.7rem;color:rgba(107,111,132,0.5);margin-top:10px;}
+
+/* WELCOME ANIMATION */
+.guardian-welcome{position:fixed;inset:0;z-index:500;background:rgba(7,8,12,0.97);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  animation:fadeIn 0.4s ease;text-align:center;padding:40px;}
+.gw-flame{font-size:4rem;animation:subFlame 2s ease infinite;margin-bottom:20px;}
+.gw-title{font-family:'Playfair Display',serif;font-size:2rem;margin-bottom:10px;
+  background:linear-gradient(135deg,var(--text),var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.gw-sub{color:var(--muted);font-size:0.9rem;line-height:1.7;max-width:320px;margin:0 auto 24px;}
+.gw-badge{background:linear-gradient(135deg,rgba(192,132,252,0.15),rgba(244,114,182,0.1));
+  border:1px solid rgba(192,132,252,0.3);border-radius:16px;padding:16px 24px;margin-bottom:24px;}
+.gw-badge-title{font-size:0.7rem;color:var(--accent);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;}
+.gw-badge-name{font-size:1.2rem;font-weight:600;color:var(--text);}
+.gw-particles{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+
+/* ─── SUBSCRIPTION FLOATING BTN ─── */
+.sub-float{position:fixed;bottom:70px;right:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none;border-radius:999px;padding:9px 16px;color:white;font-family:'DM Sans',sans-serif;
+  font-size:0.78rem;font-weight:600;cursor:pointer;z-index:49;box-shadow:0 4px 18px rgba(192,132,252,0.35);
+  transition:all 0.22s ease;display:flex;align-items:center;gap:5px;}
+.sub-float:hover{transform:translateY(-2px);box-shadow:0 7px 24px rgba(192,132,252,0.45);}
+.sub-float svg{width:12px;height:12px;}
+
+/* ─── VOICE INPUT ─── */
+.voice-btn{background:transparent;border:1px solid var(--border);border-radius:50%;width:30px;height:30px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s ease;color:var(--muted);flex-shrink:0;}
+.voice-btn:hover{border-color:rgba(192,132,252,0.3);color:var(--accent);}
+.voice-btn.recording{border-color:var(--red);color:var(--red);animation:pulse 1s ease infinite;}
+.voice-btn svg{width:13px;height:13px;}
+
+/* ─── SHARE MODAL ─── */
+.share-modal{position:fixed;inset:0;background:rgba(13,14,18,0.92);z-index:400;
+  display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn 0.2s ease;}
+.share-box{background:var(--surface);border:1px solid rgba(192,132,252,0.2);border-radius:22px;
+  padding:28px 24px;max-width:380px;width:100%;position:relative;}
+.share-title{font-family:'Playfair Display',serif;font-size:1.25rem;margin-bottom:6px;
+  background:linear-gradient(135deg,var(--text),var(--accent));-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text;}
+.share-sub{color:var(--muted);font-size:0.82rem;margin-bottom:18px;line-height:1.55;}
+.share-url-row{display:flex;gap:7px;margin-bottom:14px;}
+.share-url{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:10px;
+  padding:9px 12px;color:var(--muted);font-size:0.78rem;font-family:'DM Sans',sans-serif;outline:none;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.share-copy-btn{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:10px;
+  padding:9px 16px;color:white;font-family:'DM Sans',sans-serif;font-size:0.82rem;font-weight:500;
+  cursor:pointer;white-space:nowrap;transition:all 0.2s ease;}
+.share-copy-btn:hover{opacity:0.88;}
+.share-note{font-size:0.74rem;color:var(--muted);line-height:1.5;padding:10px;
+  background:rgba(192,132,252,0.05);border:1px solid rgba(192,132,252,0.1);border-radius:10px;}
+.share-close{position:absolute;top:14px;right:16px;background:transparent;border:none;
+  color:var(--muted);cursor:pointer;font-size:1.1rem;padding:4px;line-height:1;}
+.share-close:hover{color:var(--text);}
+
+/* ─── STORAGE INDICATOR ─── */
+.storage-hint{display:flex;align-items:center;gap:5px;font-size:0.7rem;color:var(--muted);
+  padding:5px 10px;background:rgba(52,211,153,0.05);border:1px solid rgba(52,211,153,0.12);
+  border-radius:999px;margin-bottom:14px;animation:fadeUp 0.5s ease;}
+.storage-hint .s-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0;}
+</style>
+</head>
+<body>
+
+<!-- MOOD BG -->
+<div class="mood-bg" id="moodBg"></div>
+
+<!-- CRISIS BANNER -->
+<div class="crisis-banner" id="crisisBanner">
+  <button class="crisis-close" onclick="closeCrisis()">✕</button>
+  <div class="crisis-title">💙 Estamos aquí contigo</div>
+  <div class="crisis-text">Si estás pasando por un momento muy difícil, hay personas listas para escucharte ahora mismo.</div>
+  <div class="crisis-links">
+    <button class="crisis-link" onclick="window.open('tel:800-290-0024')">📞 Línea crisis MX</button>
+    <button class="crisis-link" onclick="window.open('tel:800-911-2000')">📞 Línea crisis CO</button>
+    <button class="crisis-link" onclick="window.open('https://www.befrienders.org','_blank')">🌐 Chat internacional</button>
+  </div>
+</div>
+
+<!-- SUBSCRIPTION MODAL -->
+<div class="sub-modal" id="subModal" style="display:none;">
+  <div class="sub-box">
+    <button class="sub-close" onclick="closeSubModal()">✕</button>
+
+    <!-- HERO -->
+    <div class="sub-hero">
+      <div class="sub-hero-bg"></div>
+      <span class="sub-flame">🔥</span>
+      <div class="sub-eyebrow">Únete a los guardianes</div>
+      <h2 class="sub-title">Alma de Luz</h2>
+      <p class="sub-tagline">No estás comprando funciones. Estás eligiendo sostener un espacio que existe para que nadie tenga que cargar solo.</p>
+    </div>
+
+    <!-- MEMBER CARD PREVIEW -->
+    <div class="sub-card-wrap">
+      <div class="sub-member-card">
+        <div class="sub-card-avatar" id="subCardAvatar">🌙</div>
+        <div class="sub-card-info">
+          <div class="sub-card-role">🔥 Guardián del espacio</div>
+          <div class="sub-card-name" id="subCardName">Alma anónima</div>
+          <div class="sub-card-days" id="subCardDays">Día 1 de tu llama</div>
+        </div>
+        <div class="sub-card-badge">✦ Alma de Luz</div>
+      </div>
+    </div>
+
+    <!-- IMPACT -->
+    <div class="sub-section-label">Tu impacto este mes</div>
+    <div class="sub-impact" style="padding:0 28px;margin-bottom:20px;">
+      <div class="sub-impact-item"><div class="sub-impact-num" id="impactPeople">340</div><div class="sub-impact-lbl">personas alcanzadas</div></div>
+      <div class="sub-impact-item"><div class="sub-impact-num">12</div><div class="sub-impact-lbl">días siendo luz</div></div>
+      <div class="sub-impact-item"><div class="sub-impact-num" id="impactFree">1</div><div class="sub-impact-lbl">acceso gratuito<br>financiado</div></div>
+    </div>
+
+    <!-- PERKS -->
+    <div class="sub-section-label">Lo que viene contigo</div>
+    <div class="sub-perks">
+      <div class="sub-perk"><div class="sub-perk-icon">🪪</div><div class="sub-perk-text"><strong>Identidad de Guardián</strong><span>Tu nombre lleva una llama sutil en el feed. Nadie lo sabe si no quieres.</span><span class="sub-perk-tag">Identidad</span></div></div>
+      <div class="sub-perk"><div class="sub-perk-icon">📜</div><div class="sub-perk-text"><strong>Carta mensual del espacio</strong><span>Un mensaje personal cada mes: qué historias movieron la comunidad, qué viene.</span><span class="sub-perk-tag">Ritual</span></div></div>
+      <div class="sub-perk"><div class="sub-perk-icon">⏳</div><div class="sub-perk-text"><strong>Cápsula del tiempo</strong><span>Escribe algo hoy. Te llega de vuelta en 30, 90 o 365 días.</span><span class="sub-perk-tag">Exclusivo</span></div></div>
+      <div class="sub-perk"><div class="sub-perk-icon">🎨</div><div class="sub-perk-text"><strong>Temas visuales</strong><span>Modo sepia cálido, verde bosque, azul profundo. Tu espacio, tu color.</span><span class="sub-perk-tag">Estética</span></div></div>
+      <div class="sub-perk"><div class="sub-perk-icon">🗳️</div><div class="sub-perk-text"><strong>Voto en el futuro</strong><span>Decides qué funciones se construyen. Tu voz da forma al espacio.</span><span class="sub-perk-tag">Comunidad</span></div></div>
+      <div class="sub-perk"><div class="sub-perk-icon">🔮</div><div class="sub-perk-text"><strong>Resumen emocional semanal</strong><span>La IA analiza tus patrones y te devuelve una reflexión cada lunes.</span><span class="sub-perk-tag">IA</span></div></div>
+      <div class="sub-perk"><div class="sub-perk-icon">🎁</div><div class="sub-perk-text"><strong>Regala Alma de Luz</strong><span>Puedes darle tu suscripción a alguien de forma anónima.</span><span class="sub-perk-tag">Regalo</span></div></div>
+    </div>
+
+    <!-- SOLIDARITY -->
+    <div class="sub-solidarity">
+      <div class="sub-solidarity-icon">🤝</div>
+      <div class="sub-solidarity-text"><strong>Plan solidario incluido</strong>Cada suscripción financia automáticamente acceso gratuito para alguien que no puede pagar. Tu apoyo llega más lejos de lo que crees.</div>
+    </div>
+
+    <!-- DONATION SLIDER -->
+    <div class="sub-donation-wrap" style="margin-top:20px;">
+      <div class="sub-donation-label">
+        <span class="sub-donation-lbl">Elige cuánto aportar</span>
+        <span class="sub-donation-amount">$<span id="donationVal">3</span>/mes</span>
+      </div>
+      <input type="range" class="sub-slider" id="donationSlider" min="1" max="10" value="3" oninput="updateDonation(this.value)" style="--pct:22%">
+      <div class="sub-slider-hints"><span>$1 mínimo</span><span>$5 recomendado</span><span>$10 generoso</span></div>
+      <div class="sub-donation-note" id="donationNote">Con $3 al mes sostienes el espacio y financias 1 acceso gratuito 💜</div>
+    </div>
+
+    <!-- GIFT BUTTON -->
+    <div class="sub-gift-wrap" style="margin-top:14px;">
+      <button class="sub-gift-btn" onclick="giftSub()">🎁 Regalar Alma de Luz a alguien anónimamente</button>
+    </div>
+
+    <!-- PLANS -->
+    <div class="sub-plans-wrap" style="margin-top:14px;">
+      <div class="sub-plans">
+        <div class="sub-plan" id="planMonth" onclick="selectPlan('month')">
+          <div class="sub-plan-name">Mensual</div>
+          <div class="sub-plan-price">$<span id="priceMonth">3</span></div>
+          <div class="sub-plan-period">USD / mes</div>
+        </div>
+        <div class="sub-plan selected" id="planYear" onclick="selectPlan('year')">
+          <div class="sub-plan-badge">✦ Más elegido</div>
+          <div class="sub-plan-name">Anual</div>
+          <div class="sub-plan-price">$<span id="priceYear">2</span></div>
+          <div class="sub-plan-period">USD / mes</div>
+          <div class="sub-plan-save">2 meses gratis</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="sub-cta-wrap" style="margin-top:16px;">
+      <div style="text-align:center;padding:16px;background:rgba(192,132,252,0.06);border:1px dashed rgba(192,132,252,0.25);border-radius:14px;margin-bottom:12px;">
+        <div style="font-size:1.4rem;margin-bottom:7px;">🚀</div>
+        <div style="font-size:0.92rem;font-weight:600;color:var(--text);margin-bottom:4px;">Próximamente</div>
+        <div style="font-size:0.79rem;color:var(--muted);line-height:1.55;">Estamos preparando el sistema de Guardianes. Pronto podrás ser parte y sostener este espacio.</div>
+      </div>
+      <button class="sub-free-link" onclick="closeSubModal();showToast('💜 Te avisaremos cuando esté listo')">Entendido, avisadme cuando esté listo →</button>
+      <div class="sub-secure">💜 Gratis por ahora · Sin compromisos · Sin tarjeta</div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- SHARE MODAL -->
+<div class="share-modal" id="shareModal" style="display:none;">
+  <div class="share-box">
+    <button class="share-close" onclick="closeShareModal()">✕</button>
+    <div class="share-title">🔗 Compartir desahogo</div>
+    <p class="share-sub">Este link lleva directamente a esta publicación. El autor sigue siendo completamente anónimo.</p>
+    <div class="share-url-row">
+      <input class="share-url" id="shareUrlInput" readonly>
+      <button class="share-copy-btn" onclick="copyShareUrl()">Copiar</button>
+    </div>
+    <div class="share-note">🔒 El link no revela ningún dato personal. La identidad es siempre anónima.</div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="profileModal" style="display:none;">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeProfileModal()">✕</button>
+    <div id="profileModalContent"></div>
+  </div>
+</div>
+
+<!-- +18 GATE -->
+<div class="gate-overlay" id="adultGate" style="display:none;">
+  <div class="gate-box">
+    <span class="gate-icon">🔞</span>
+    <h2 class="gate-title">Zona +18</h2>
+    <p class="gate-text">Este espacio contiene confesiones íntimas y contenido para adultos. Un lugar sin juicios para expresar deseos, secretos y pensamientos que no podrías decir en otro lado.</p>
+    <div class="gate-check">
+      <input type="checkbox" id="ageCheck" onchange="toggleGateBtn()">
+      <label for="ageCheck">Confirmo que tengo 18 años o más y acepto entrar voluntariamente.</label>
+    </div>
+    <button class="gate-enter" id="gateEnterBtn" onclick="enterAdultZone()">Entrar al espacio +18</button><br>
+    <button class="gate-cancel" onclick="closeGate()">← Volver al inicio</button>
+  </div>
+</div>
+
+<div class="wrapper">
+  <div style="position:relative;">
+    <header>
+      <div class="logo-row"><div class="logo-dot"></div><h1>Desahógate</h1></div>
+      <p class="tagline">Un espacio seguro y anónimo para liberar lo que llevas por dentro. <em>Aquí nadie te juzga.</em></p>
+    </header>
+    <div class="header-profile">
+      <div class="profile-pill" onclick="openProfileModal()" id="profilePill">
+        <div class="p-avatar" id="pillAvatar">👤</div>
+        <span class="p-name" id="pillName">Entrar</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('inicio',this)">🌊 Inicio</button>
+    <button class="tab" onclick="switchTab('notificaciones',this)" id="notifTab">🔔 Notifs</button>
+    <button class="tab" onclick="switchTab('velas',this)">🕯️ Velas</button>
+    <button class="tab" onclick="switchTab('eco',this)">🔗 Eco</button>
+    <button class="tab" onclick="switchTab('insignias',this)">🏆 Insignias</button>
+    <button class="tab" onclick="switchTab('nosotros',this)">💜 Nosotros</button>
+    <button class="tab tab-18" onclick="openAdultGate()">🔞 +18</button>
+  </div>
+
+  <!-- TAB INICIO -->
+  <div id="tab-inicio">
+    <!-- WEEKLY CHALLENGE -->
+    <div class="challenge-card" id="weeklyChallenge">
+      <div class="challenge-header">
+        <span class="challenge-icon">🌱</span>
+        <span class="challenge-label">Reto semanal</span>
+      </div>
+      <div class="challenge-text" id="challengeText">"Esta semana: escríbele un mensaje de gratitud a alguien inesperado."</div>
+      <div class="challenge-progress"><div class="challenge-fill" id="challengeFill" style="width:42%"></div></div>
+      <div class="challenge-meta">
+        <span id="challengeCount">84 personas lo están haciendo</span>
+        <button class="challenge-join" id="challengeJoinBtn" onclick="joinChallenge()">Unirme</button>
+      </div>
+    </div>
+    <div class="compose-card">
+      <div class="compose-header">
+        <div class="anon-badge" id="composeBadge">👤 Anónimo/a</div>
+        <span class="compose-hint">Solo tú sabes quién eres</span>
+      </div>
+      <!-- WRITING PROMPT -->
+      <div class="prompt-chip" id="promptChip" onclick="newPrompt()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span id="promptText">¿Qué es lo que no le has dicho a nadie hoy?</span>
+      </div>
+      <!-- SOUNDSCAPE -->
+      <div class="sound-bar" id="soundBar">
+        <span style="font-size:0.72rem;color:var(--muted);flex-shrink:0;">🎧</span>
+        <button class="sound-btn" onclick="toggleSound('rain',this)" id="snd-rain">🌧 Lluvia</button>
+        <button class="sound-btn" onclick="toggleSound('ocean',this)" id="snd-ocean">🌊 Océano</button>
+        <button class="sound-btn" onclick="toggleSound('forest',this)" id="snd-forest">🌿 Bosque</button>
+        <button class="sound-btn" onclick="toggleSound('cafe',this)" id="snd-cafe">☕ Café</button>
+      </div>
+      <textarea id="mainTextarea" placeholder="¿Qué está pasando por tu mente? Escribe aquí lo que sientes, sin filtros..." maxlength="600" oninput="updateCC('mainTextarea','charCount');checkCrisisWords(this.value)"></textarea>
+      <!-- TIMER -->
+      <div class="timer-bar" id="timerBar"><div class="timer-fill" id="timerFill"></div></div>
+      <div class="timer-label" id="timerLabel">⏱ Escribe sin parar...</div>
+      <div class="compose-footer">
+        <div class="mood-selector" id="moodSelector">
+          <button class="mood-btn" data-mood="tristeza" onclick="selectMood(this,'main')">😔 Tristeza</button>
+          <button class="mood-btn" data-mood="ansiedad" onclick="selectMood(this,'main')">😰 Ansiedad</button>
+          <button class="mood-btn" data-mood="soledad" onclick="selectMood(this,'main')">🌙 Soledad</button>
+          <button class="mood-btn" data-mood="rabia" onclick="selectMood(this,'main')">🔥 Rabia</button>
+          <button class="mood-btn" data-mood="gratitud" onclick="selectMood(this,'main')">🌟 Gratitud</button>
+        </div>
+        <div class="send-row">
+          <button class="timer-btn" onclick="startFreeWrite()" id="freeWriteBtn" title="Escritura libre 3 min">⏱ 3 min</button>
+          <button class="voice-btn" onclick="toggleVoice()" id="voiceBtn" title="Voz a texto">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+          <span class="char-count" id="charCount">0/600</span>
+          <button class="send-btn" onclick="publishPost()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>Publicar
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="storage-hint" id="storageHint" style="display:none;">
+      <div class="s-dot"></div><span id="storageHintTxt">Tus publicaciones se guardan en este dispositivo</span>
+    </div>
+    <div class="search-bar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <input type="text" id="searchInput" placeholder="Buscar publicaciones..." oninput="searchPosts()">
+    </div>
+    <div class="filter-bar">
+      <button class="filter-chip active" onclick="filterFeed('todos',this)">Todos</button>
+      <button class="filter-chip" onclick="filterFeed('tristeza',this)">😔</button>
+      <button class="filter-chip" onclick="filterFeed('ansiedad',this)">😰</button>
+      <button class="filter-chip" onclick="filterFeed('soledad',this)">🌙</button>
+      <button class="filter-chip" onclick="filterFeed('rabia',this)">🔥</button>
+      <button class="filter-chip" onclick="filterFeed('gratitud',this)">🌟</button>
+    </div>
+    <div class="feed" id="feed"></div>
+    <div class="empty-state" id="emptyState">
+      <div class="empty-state-icon">🌊</div>
+      <h3>Nada aquí todavía</h3>
+      <p>Sé el primero en compartir.</p>
+    </div>
+  </div>
+
+  <!-- TAB NOTIFICACIONES -->
+  <div id="tab-notificaciones" style="display:none;">
+    <div class="notif-panel">
+      <h3>🔔 Notificaciones</h3>
+      <div id="notifList"></div>
+    </div>
+  </div>
+
+  <!-- TAB VELAS -->
+  <div id="tab-velas" style="display:none;">
+    <p class="candles-subtitle">Enciende una vela por alguien que lo necesita — un ser querido, un desconocido, o para ti mismo/a.</p>
+    <div class="candle-compose">
+      <div class="compose-header">
+        <div class="anon-badge" style="background:rgba(251,191,36,0.1);border-color:rgba(251,191,36,0.2);color:var(--warm);">🕯️ Vela anónima</div>
+      </div>
+      <input type="text" id="candleFor" placeholder="¿Para quién es?" maxlength="40" class="text-input" style="margin-bottom:8px;">
+      <textarea id="candleMsg" placeholder="Escribe un mensaje para acompañar tu vela..." maxlength="200" style="min-height:72px;" oninput="updateCC('candleMsg','candleCount')"></textarea>
+      <div class="candle-footer">
+        <span class="char-count" id="candleCount">0/200</span>
+        <button class="light-btn" onclick="lightCandle()">🕯️ Encender</button>
+      </div>
+    </div>
+    <div class="candles-grid" id="candlesGrid"></div>
+  </div>
+
+  <!-- TAB INSIGNIAS -->
+  <div id="tab-insignias" style="display:none;animation:fadeUp 0.5s ease both;">
+    <div style="margin-bottom:18px;">
+      <h2 style="font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:6px;background:linear-gradient(135deg,var(--warm),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Tus Insignias</h2>
+      <p style="color:var(--muted);font-size:0.84rem;line-height:1.6;">Gana insignias dando apoyo a otros. Abrazos, respuestas y velas cuentan.</p>
+    </div>
+    <div class="badge-grid" id="badgesGrid"></div>
+  </div>
+
+  <!-- TAB NOSOTROS -->
+  <div id="tab-nosotros" style="display:none;">
+    <div class="about-banner">
+      <h2>¿Por qué Desahógate?</h2>
+      <p>A veces no necesitamos soluciones. Solo necesitamos un lugar donde decir lo que sentimos sin miedo. Este espacio es para eso: para soltar, respirar, y saber que no estás solo/a.</p>
+      <p>Cada persona que escribe aquí está siendo valiente. Y cada persona que lee y da un abrazo, también.</p>
+      <div class="rules">
+        <div class="rule"><div class="rule-icon">🔒</div><div class="rule-title">Anónimo</div><div class="rule-desc">Sin nombres ni datos.</div></div>
+        <div class="rule"><div class="rule-icon">💜</div><div class="rule-title">Sin Juicios</div><div class="rule-desc">Todas las emociones son válidas.</div></div>
+        <div class="rule"><div class="rule-icon">🌱</div><div class="rule-title">Seguro</div><div class="rule-desc">No se permiten ataques.</div></div>
+        <div class="rule"><div class="rule-icon">🌟</div><div class="rule-title">Perfil Opcional</div><div class="rule-desc">Crea uno o sigue anónimo.</div></div>
+        <div class="rule"><div class="rule-icon">🏆</div><div class="rule-title">Insignias</div><div class="rule-desc">Por apoyar a la comunidad.</div></div>
+        <div class="rule"><div class="rule-icon">🔞</div><div class="rule-title">Zona +18</div><div class="rule-desc">Acceso discreto para adultos.</div></div>
+      </div>
+    </div>
+    <div style="text-align:center;color:var(--muted);font-size:0.8rem;margin-top:12px;line-height:1.8;">
+      <p>Si estás en una crisis emocional, te animamos a contactar una línea de apoyo en tu país. 💙</p>
+    </div>
+  </div>
+
+  <!-- TAB ECO -->
+  <div id="tab-eco" style="display:none;">
+    <div class="echo-banner">
+      <div class="echo-title">🔗 Encuentra tu eco</div>
+      <div class="echo-desc">Conecta anónimamente con alguien que siente lo mismo que tú. 10 minutos, sin nombres, solo presencia.</div>
+      <div style="font-size:0.77rem;color:var(--muted);margin-bottom:10px;">¿Cómo te sientes ahora?</div>
+      <div class="echo-moods" id="echoMoods">
+        <button class="echo-mood" data-mood="tristeza" onclick="selectEchoMood(this)">😔 Triste</button>
+        <button class="echo-mood" data-mood="ansiedad" onclick="selectEchoMood(this)">😰 Ansioso/a</button>
+        <button class="echo-mood" data-mood="soledad" onclick="selectEchoMood(this)">🌙 Solo/a</button>
+        <button class="echo-mood" data-mood="rabia" onclick="selectEchoMood(this)">🔥 Enojado/a</button>
+        <button class="echo-mood" data-mood="gratitud" onclick="selectEchoMood(this)">🌟 Agradecido/a</button>
+      </div>
+      <button class="echo-match-btn" onclick="startEchoMatch()">Buscar mi eco →</button>
+      <div class="echo-chat" id="echoChat">
+        <div class="echo-timer-lbl" id="echoTimerLbl">⏱ 10:00 restantes</div>
+        <div class="echo-msgs" id="echoMsgs"></div>
+        <div class="echo-input-row">
+          <input type="text" id="echoInput" placeholder="Escribe algo..." maxlength="200" onkeydown="if(event.key==='Enter')sendEchoMsg()">
+          <button onclick="sendEchoMsg()">Enviar</button>
+        </div>
+      </div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center;">
+      <div style="font-size:1.4rem;margin-bottom:8px;">💬</div>
+      <div style="font-size:0.88rem;color:var(--text);margin-bottom:4px;">Hoy hay <strong id="echoOnline">247</strong> personas conectadas</div>
+      <div style="font-size:0.78rem;color:var(--muted);">Ninguna conexión queda registrada. Todo desaparece al cerrar.</div>
+    </div>
+  </div>
+
+  <div id="tab-adult" style="display:none;">
+    <div class="adult-header-bar"><span>🔞</span><span>Zona adultos — Todo anónimo y confidencial.</span></div>
+    <div class="compose-card adult-compose">
+      <div class="compose-header">
+        <div class="anon-badge" style="background:rgba(251,146,60,0.1);border-color:rgba(251,146,60,0.2);color:var(--orange);">🔞 Anónimo/a +18</div>
+        <span class="compose-hint">Nadie sabrá quién eres</span>
+      </div>
+      <textarea id="adultTextarea" placeholder="Comparte ese secreto, deseo o pensamiento que no puedes decir en otro lado..." maxlength="600" oninput="updateCC('adultTextarea','adultCount')"></textarea>
+      <div class="compose-footer">
+        <div class="mood-selector" id="adultMoodSelector">
+          <button class="mood-btn" data-mood="deseo" onclick="selectMood(this,'adult')">💋 Deseo</button>
+          <button class="mood-btn" data-mood="secreto" onclick="selectMood(this,'adult')">🤫 Secreto</button>
+          <button class="mood-btn" data-mood="nostalgia" onclick="selectMood(this,'adult')">💭 Nostalgia</button>
+          <button class="mood-btn" data-mood="confusion" onclick="selectMood(this,'adult')">🌀 Confusión</button>
+        </div>
+        <div class="send-row">
+          <span class="char-count" id="adultCount">0/600</span>
+          <button class="send-btn adult-send" onclick="publishAdultPost()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>Confesar
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="adult-filter">
+      <button class="adult-chip active" onclick="filterAdult('todos',this)">Todos</button>
+      <button class="adult-chip" onclick="filterAdult('deseo',this)">💋 Deseos</button>
+      <button class="adult-chip" onclick="filterAdult('secreto',this)">🤫 Secretos</button>
+      <button class="adult-chip" onclick="filterAdult('nostalgia',this)">💭 Nostalgia</button>
+      <button class="adult-chip" onclick="filterAdult('confusion',this)">🌀 Confusión</button>
+    </div>
+    <div class="feed" id="adult-feed"></div>
+  </div>
+</div>
+
+<button class="sub-float" onclick="openSubModal()">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+  Alma de Luz
+</button>
+<div class="toast" id="toast"></div>
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"></polyline></svg>
+</button>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────
+const MOODS={
+  tristeza:{emoji:'😔',label:'Tristeza',cls:'mood-tristeza',avatarCls:'avatar-tristeza'},
+  ansiedad:{emoji:'😰',label:'Ansiedad',cls:'mood-ansiedad',avatarCls:'avatar-ansiedad'},
+  soledad:{emoji:'🌙',label:'Soledad',cls:'mood-soledad',avatarCls:'avatar-soledad'},
+  rabia:{emoji:'🔥',label:'Rabia',cls:'mood-rabia',avatarCls:'avatar-rabia'},
+  gratitud:{emoji:'🌟',label:'Gratitud',cls:'mood-gratitud',avatarCls:'avatar-gratitud'},
+  confusion:{emoji:'💭',label:'Confusión',cls:'mood-confusion',avatarCls:'avatar-confusion'},
+  deseo:{emoji:'💋',label:'Deseo',cls:'mood-deseo',avatarCls:'avatar-deseo'},
+  nostalgia:{emoji:'💭',label:'Nostalgia',cls:'mood-nostalgia',avatarCls:'avatar-nostalgia'},
+  secreto:{emoji:'🤫',label:'Secreto',cls:'mood-secreto',avatarCls:'avatar-secreto'},
+};
+const AVATARS=['🌙','🌊','🌿','✨','🦋','🌸','🪐','🔥','🌧','🍂','💫','🌺','🎭','🦚','🌑','🎋'];
+const NAMES=['Alma silenciosa','Voz en la niebla','Corazón inquieto','Espíritu libre','Mente errante','Sombra tranquila','Luz tenue','Noche callada','Eco distante','Marea interior','Susurro eterno','Llama quieta'];
+const ADULT_NAMES=['Desconocido/a','Sombra íntima','Voz secreta','Corazón oculto','Noche sin nombre','Alma en silencio','Espejo roto','Viento sin rostro'];
+const EXIT_QUOTES=[
+  '"Volver a casa también es un acto de valentía."',
+  '"Cargaste con mucho hoy. Descansa, mereces paz."',
+  '"Gracias por estar aquí. El mundo necesita más personas como tú."',
+  '"Recuerda: mañana el sol vuelve a salir."',
+  '"Eres más fuerte de lo que crees. Siempre."',
+];
+const PROFILE_AVATARS=['🌙','🌊','🌿','✨','🦋','🌸','🪐','🔥','🌧','🍂','💫','🌺','🎭','🦚','🌑','🎋','🐺','🦅','🌵','🌈'];
+
+function rnd(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function timeAgo(){const m=Math.floor(Math.random()*10)+1;return `hace ${m} min`;}
+
+// ─── STATE ───────────────────────────────────────────────
+let posts=[
+  {id:1,text:'A veces me pregunto si alguien nota cuando no estoy bien. Pongo la mejor cara del mundo pero por dentro todo se está derrumbando. Solo quería decirlo en algún lado.',mood:'tristeza',hugs:14,likes:8,happened:23,time:'hace 2h',replies:[{author:'Sombra tranquila',text:'Te noto yo. Un abrazo enorme. 💜',isUser:false}],ownerId:null},
+  {id:2,text:'Me cuesta tanto dormirme. Mi mente corre sola repasando todo lo que pude haber dicho diferente. Ya estoy cansada/o de mis propios pensamientos.',mood:'ansiedad',hugs:22,likes:17,happened:41,time:'hace 4h',replies:[],ownerId:null},
+  {id:3,text:'Hoy fue de esos días donde todo salió mal. Cuando llegué a casa me di cuenta que no tenía a nadie con quien contarlo. Eso dolió más que todo lo demás.',mood:'soledad',hugs:31,likes:24,happened:57,time:'hace 5h',replies:[{author:'Luz tenue',text:'Aquí te escucho. Espero que mañana sea mejor. 🌙',isUser:false}],ownerId:null},
+  {id:4,text:'Hoy por primera vez en semanas me sentí bien. Genuinamente bien. A veces uno solo publica cuando está mal, hoy me toca publicar algo bonito.',mood:'gratitud',hugs:40,likes:35,happened:62,time:'hace 6h',replies:[],ownerId:null},
+  {id:5,text:'Estoy tan enojada/o. Puse todo de mí y siento que nadie lo valora. Da ganas de ya no intentarlo más.',mood:'rabia',hugs:19,likes:11,happened:34,time:'hace 8h',replies:[],ownerId:null},
+];
+let adultPosts=[
+  {id:100,text:'Hay una persona en mi trabajo con quien nunca he hablado más de dos minutos. Pero sueño con ella casi todas las noches. No sé qué hacer con eso.',mood:'deseo',hugs:28,likes:19,happened:45,time:'hace 1h',replies:[],ownerId:null},
+  {id:101,text:'Llevo años casada/o y sigo pensando en mi ex. No porque quiera estar con él/ella, sino porque con esa persona fui yo de verdad por última vez.',mood:'nostalgia',hugs:37,likes:29,happened:53,time:'hace 3h',replies:[{author:'Voz secreta',text:'Esto me llegó al alma. Gracias por decirlo.',isUser:false}],ownerId:null},
+  {id:102,text:'Nadie sabe que tengo una vida completamente doble. Una para mi familia, otra para mí. Y no sé cuál es la real.',mood:'secreto',hugs:44,likes:33,happened:71,time:'hace 5h',replies:[],ownerId:null},
+];
+let candles=[
+  {id:1,forWho:'Mi mamá',msg:'Que encuentres paz donde estés. Te extraño todos los días.',time:'hace 1h'},
+  {id:2,forWho:'Cualquiera que lo necesite',msg:'Si lees esto, sepas que mañana puede ser diferente.',time:'hace 2h'},
+  {id:3,forWho:'Mi yo de hace 5 años',msg:'Sobreviviste. Y eso es todo lo que importa.',time:'hace 4h'},
+  {id:4,forWho:'Una amiga que ya no está',msg:'Me enseñaste más sobre vivir que nadie. Gracias.',time:'hace 6h'},
+];
+
+let nextId=6, nextAdultId=103, nextCandleId=5;
+let currentFilter='todos', currentAdultFilter='todos', searchQuery='';
+let selectedMood={main:null,adult:null};
+let likedPosts=new Set(), huggedPosts=new Set(), happenedPosts=new Set();
+let stats={hugsGiven:0,repliesGiven:0,candlesLit:0,happenedGiven:0,postsPublished:0};
+let notifications=[];
+let adultUnlocked=false;
+let exitBlocked=false;
+
+// ─── LOCALSTORAGE PERSISTENCE ────────────────────────────
+const LS_KEY='desahogo_v1';
+function saveToStorage(){
+  try{
+    localStorage.setItem(LS_KEY,JSON.stringify({
+      posts,adultPosts,candles,stats,currentUser,
+      nextId,nextAdultId,nextCandleId,
+      likedPosts:[...likedPosts],huggedPosts:[...huggedPosts],happenedPosts:[...happenedPosts]
+    }));
+    const hint=document.getElementById('storageHint');
+    if(hint){
+      const total=posts.filter(p=>p.ownerId==='me').length;
+      if(total>0){hint.style.display='flex';document.getElementById('storageHintTxt').textContent=`💾 ${total} publicacion${total!==1?'es':''} guardada${total!==1?'s':''} en este dispositivo`;}
+    }
+  }catch(e){console.warn('Storage error:',e);}
+}
+function loadFromStorage(){
+  try{
+    const raw=localStorage.getItem(LS_KEY);
+    if(!raw)return false;
+    const d=JSON.parse(raw);
+    if(d.posts&&d.posts.length)posts=d.posts;
+    if(d.adultPosts&&d.adultPosts.length)adultPosts=d.adultPosts;
+    if(d.candles&&d.candles.length)candles=d.candles;
+    if(d.stats)Object.assign(stats,d.stats);
+    if(d.currentUser)currentUser=d.currentUser;
+    if(d.nextId)nextId=d.nextId;
+    if(d.nextAdultId)nextAdultId=d.nextAdultId;
+    if(d.nextCandleId)nextCandleId=d.nextCandleId;
+    if(d.likedPosts)d.likedPosts.forEach(id=>likedPosts.add(id));
+    if(d.huggedPosts)d.huggedPosts.forEach(id=>huggedPosts.add(id));
+    if(d.happenedPosts)d.happenedPosts.forEach(id=>happenedPosts.add(id));
+    return true;
+  }catch(e){return false;}
+}
+
+// ─── SHARE MODAL ─────────────────────────────────────────
+function openShareModal(postId,isAdult,e){
+  if(e)e.stopPropagation();
+  const baseUrl=window.location.href.split('?')[0].split('#')[0];
+  const shareUrl=baseUrl+'?post='+postId+(isAdult?'&adult=1':'');
+  document.getElementById('shareUrlInput').value=shareUrl;
+  document.getElementById('shareModal').style.display='flex';
+}
+function closeShareModal(){document.getElementById('shareModal').style.display='none';}
+function copyShareUrl(){
+  const input=document.getElementById('shareUrlInput');
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(input.value).then(()=>showToast('🔗 Link copiado al portapapeles'));
+  } else {
+    input.select();document.execCommand('copy');showToast('🔗 Link copiado al portapapeles');
+  }
+  closeShareModal();
+}
+
+// ─── USER PROFILE ────────────────────────────────────────
+let currentUser=null; // null = anonymous
+// currentUser = { nickname, avatar, createdAt }
+
+function openProfileModal(){
+  document.getElementById('profileModal').style.display='flex';
+  renderProfileModal();
+}
+function closeProfileModal(){document.getElementById('profileModal').style.display='none';}
+
+function renderProfileModal(){
+  const el=document.getElementById('profileModalContent');
+  if(currentUser){
+    // Show profile
+    const myPosts=posts.filter(p=>p.ownerId==='me').length;
+    el.innerHTML=`
+      <div style="text-align:center;margin-bottom:18px;">
+        <div style="font-size:3rem;margin-bottom:8px;">${currentUser.avatar}</div>
+        <div style="font-size:1.2rem;font-weight:600;color:var(--text);">${currentUser.nickname}</div>
+        <div style="font-size:0.76rem;color:var(--muted);margin-top:4px;">Miembro desde ${currentUser.createdAt}</div>
+      </div>
+      <div class="profile-stats">
+        <div class="p-stat"><div class="p-stat-num">${myPosts}</div><div class="p-stat-lbl">Publicaciones</div></div>
+        <div class="p-stat"><div class="p-stat-num">${stats.hugsGiven}</div><div class="p-stat-lbl">Abrazos dados</div></div>
+        <div class="p-stat"><div class="p-stat-num">${stats.candlesLit}</div><div class="p-stat-lbl">Velas</div></div>
+      </div>
+      <div class="modal-divider"></div>
+      <button class="modal-btn danger" onclick="logoutUser()">Cerrar sesión</button>
+    `;
+  } else {
+    // Show create / login
+    let selAv=PROFILE_AVATARS[0];
+    el.innerHTML=`
+      <h2 class="modal-title">Tu perfil</h2>
+      <p class="modal-sub">Crea un perfil opcional para llevar registro de tus publicaciones. Puedes seguir siendo anónimo si prefieres.</p>
+      <div style="text-align:center;margin-bottom:6px;font-size:0.78rem;color:var(--muted);">Elige tu avatar</div>
+      <div class="avatar-picker" id="avPicker">
+        ${PROFILE_AVATARS.map((a,i)=>`<div class="av-opt${i===0?' selected':''}" onclick="pickAvatar(this,'${a}')">${a}</div>`).join('')}
+      </div>
+      <label class="field-label">Apodo (visible solo para ti)</label>
+      <input type="text" class="text-input" id="nickInput" placeholder="Ej: Mariposa nocturna" maxlength="30">
+      <button class="modal-btn" onclick="createProfile()">✨ Crear perfil</button>
+      <div style="text-align:center;margin-top:10px;">
+        <button onclick="closeProfileModal()" style="background:transparent;border:none;color:var(--muted);font-size:0.8rem;cursor:pointer;font-family:'DM Sans',sans-serif;">Continuar sin perfil →</button>
+      </div>
+    `;
+    window._selectedAvatar=PROFILE_AVATARS[0];
+  }
+}
+function pickAvatar(el,av){
+  document.querySelectorAll('.av-opt').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+  window._selectedAvatar=av;
+}
+function createProfile(){
+  const nick=document.getElementById('nickInput').value.trim();
+  if(!nick){showToast('✍️ Escribe un apodo');return;}
+  currentUser={nickname:nick,avatar:window._selectedAvatar,createdAt:new Date().toLocaleDateString('es')};
+  updateProfilePill();
+  closeProfileModal();
+  showToast('🌟 ¡Perfil creado! Bienvenido/a, '+nick);
+  updateComposeBadge();
+  saveToStorage();
+}
+function logoutUser(){
+  currentUser=null;
+  updateProfilePill();
+  closeProfileModal();
+  updateComposeBadge();
+  showToast('👋 Sesión cerrada. Sigues siendo anónimo/a.');
+  saveToStorage();
+}
+function updateProfilePill(){
+  const av=document.getElementById('pillAvatar');
+  const nm=document.getElementById('pillName');
+  if(currentUser){av.textContent=currentUser.avatar;nm.textContent=currentUser.nickname;}
+  else{av.textContent='👤';nm.textContent='Entrar';}
+}
+function updateComposeBadge(){
+  const b=document.getElementById('composeBadge');
+  if(currentUser){b.textContent=currentUser.avatar+' '+currentUser.nickname;b.className='anon-badge user-badge';}
+  else{b.textContent='👤 Anónimo/a';b.className='anon-badge';}
+}
+
+// ─── NOTIFICATIONS ────────────────────────────────────────
+function addNotif(icon,msg){
+  notifications.unshift({icon,msg,time:'ahora mismo',read:false});
+  // update tab badge
+  const tab=document.getElementById('notifTab');
+  const unread=notifications.filter(n=>!n.read).length;
+  if(unread>0)tab.innerHTML=`🔔 Notifs <span class="notif-dot"></span>`;
+}
+function renderNotifs(){
+  const el=document.getElementById('notifList');
+  if(notifications.length===0){el.innerHTML='<p style="color:var(--muted);font-size:0.86rem;text-align:center;padding:20px 0;">No hay notificaciones aún.</p>';return;}
+  el.innerHTML=notifications.map(n=>`
+    <div class="notif-item${n.read?'':' notif-unread'}">
+      <div class="notif-icon">${n.icon}</div>
+      <div class="notif-body"><div class="notif-msg">${n.msg}</div><div class="notif-time">${n.time}</div></div>
+    </div>`).join('');
+  notifications.forEach(n=>n.read=true);
+  document.getElementById('notifTab').innerHTML='🔔 Notifs';
+}
+
+// ─── CHAR COUNT ───────────────────────────────────────────
+function updateCC(tid,cid){
+  const el=document.getElementById(tid),cel=document.getElementById(cid);
+  if(el&&cel)cel.textContent=`${el.value.length}/${el.maxLength}`;
+}
+
+// ─── MOOD SELECT ──────────────────────────────────────────
+function selectMood(btn,group){
+  const sel=group==='adult'?'#adultMoodSelector .mood-btn':'#moodSelector .mood-btn';
+  document.querySelectorAll(sel).forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedMood[group]=btn.dataset.mood;
+  if(group==='main')updateMoodBg(btn.dataset.mood);
+}
+
+// ─── PUBLISH ─────────────────────────────────────────────
+function publishPost(){
+  const text=document.getElementById('mainTextarea').value.trim();
+  if(!text){showToast('✍️ Escribe algo primero');return;}
+  if(!selectedMood.main){showToast('💭 Elige cómo te sientes');return;}
+  const post={id:nextId++,text,mood:selectedMood.main,hugs:0,likes:0,happened:0,time:'ahora mismo',replies:[],ownerId:currentUser?'me':null};
+  posts.unshift(post);
+  document.getElementById('mainTextarea').value='';
+  document.getElementById('charCount').textContent='0/600';
+  document.querySelectorAll('#moodSelector .mood-btn').forEach(b=>b.classList.remove('selected'));
+  selectedMood.main=null;
+  stats.postsPublished++;
+  searchQuery='';
+  document.getElementById('searchInput').value='';
+  renderFeed();
+  showToast('💜 Tu mensaje fue publicado');
+  addNotif('💜','Tu publicación está en vivo. La comunidad puede leerla.');
+  saveToStorage();
+  setTimeout(()=>showAIResponse(post.id,post.text),1400);
+}
+function publishAdultPost(){
+  const text=document.getElementById('adultTextarea').value.trim();
+  if(!text){showToast('✍️ Escribe algo primero');return;}
+  if(!selectedMood.adult){showToast('💭 Elige una categoría');return;}
+  const post={id:nextAdultId++,text,mood:selectedMood.adult,hugs:0,likes:0,happened:0,time:'ahora mismo',replies:[],ownerId:currentUser?'me':null};
+  adultPosts.unshift(post);
+  document.getElementById('adultTextarea').value='';
+  document.getElementById('adultCount').textContent='0/600';
+  document.querySelectorAll('#adultMoodSelector .mood-btn').forEach(b=>b.classList.remove('selected'));
+  selectedMood.adult=null;
+  renderAdultFeed();
+  showToast('🔥 Confesión publicada');
+  saveToStorage();
+}
+
+// ─── AI RESPONSE ─────────────────────────────────────────
+function showAIResponse(postId,text){
+  const cardEl=document.getElementById('card-'+postId);
+  if(!cardEl||cardEl.querySelector('.ai-response'))return;
+  const div=document.createElement('div');div.className='ai-response';
+  div.innerHTML=`<div class="ai-header"><div class="ai-dot"></div><span class="ai-label">Respuesta de apoyo</span></div><div class="ai-loading"><span></span><span></span><span></span></div>`;
+  cardEl.appendChild(div);
+  fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,
+      messages:[{role:'user',content:`Alguien escribió anónimamente en una red de apoyo emocional: "${text.substring(0,200)}". Responde con un mensaje de apoyo genuino, cálido y breve (2-3 oraciones). En español. No des consejos, solo acompaña.`}]})
+  }).then(r=>r.json()).then(d=>{
+    const txt=d.content?.map(c=>c.text||'').join('')||'Gracias por compartir esto. No estás solo/a en lo que sientes.';
+    div.querySelector('.ai-loading').remove();
+    const p=document.createElement('p');p.className='ai-text';p.textContent=txt;div.appendChild(p);
+    addNotif('🤖','La IA te envió un mensaje de apoyo por tu publicación.');
+  }).catch(()=>{
+    div.querySelector('.ai-loading')?.remove();
+    const p=document.createElement('p');p.className='ai-text';p.textContent='Gracias por compartir esto. Lo que sientes es válido, y no estás solo/a.';div.appendChild(p);
+  });
+}
+
+// ─── CARD BUILDER ────────────────────────────────────────
+function buildCard(p,delay,isAdult=false){
+  const m=MOODS[p.mood]||MOODS.tristeza;
+  const avatar=rnd(AVATARS);
+  const isOwn=p.ownerId==='me';
+  const name=isOwn&&currentUser?currentUser.avatar+' '+currentUser.nickname:(isAdult?rnd(ADULT_NAMES):rnd(NAMES));
+  const isLiked=likedPosts.has(p.id),isHugged=huggedPosts.has(p.id),isHap=happenedPosts.has(p.id);
+  const replyItems=(p.replies||[]).map(r=>`
+    <div class="reply"><div class="reply-avatar">💬</div>
+    <div><div class="reply-author">${r.author}</div><div class="reply-text">${r.text}</div></div></div>`).join('');
+  const deleteBtn=isOwn?`<button class="delete-btn" onclick="deletePost(${p.id},event,${isAdult})">🗑 Borrar</button>`:'';
+  return `
+  <div class="card${isAdult?' adult-card':''}${isOwn?' own-card':''}" style="animation-delay:${delay*0.055}s" id="card-${p.id}">
+    <div class="card-meta">
+      <div class="avatar ${m.avatarCls}">${isOwn&&currentUser?currentUser.avatar:avatar}</div>
+      <span class="card-author${isOwn?' is-user':''}">${name}${isOwn?' ✦':''}</span>
+      <span class="mood-tag ${m.cls}">${m.emoji} ${m.label}</span>
+      <span class="card-time">${p.time}</span>
+    </div>
+    <p class="card-text">${p.text}</p>
+    <div class="card-actions">
+      <button class="action-btn${isHugged?' hugged':''}" onclick="toggleHug(${p.id},event,${isAdult})">
+        <svg viewBox="0 0 24 24" fill="${isHugged?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+        <span id="hugs-${p.id}">${p.hugs}</span>
+      </button>
+      <button class="action-btn${isLiked?' liked':''}" onclick="toggleLike(${p.id},event,${isAdult})">
+        <svg viewBox="0 0 24 24" fill="${isLiked?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"></path><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
+        <span id="likes-${p.id}">${p.likes}</span>
+      </button>
+      <button class="happened-btn${isHap?' happened':''}" onclick="toggleHappened(${p.id},event,${isAdult})">
+        🙋 ¿Te ha pasado? <span id="happened-${p.id}">${p.happened}</span>
+      </button>
+      <button class="action-btn" onclick="toggleReply(${p.id},event)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+      </button>
+      <button class="action-btn" onclick="openShareModal(${p.id},${isAdult},event)" title="Compartir">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+      </button>
+      ${deleteBtn}
+    </div>
+    <div class="reply-section" id="reply-${p.id}">
+      <div class="reply-input">
+        <textarea id="reply-input-${p.id}" placeholder="Escribe palabras de apoyo..." maxlength="300"></textarea>
+        <button class="reply-send" onclick="sendReply(${p.id},${isAdult})">Enviar</button>
+      </div>
+      <div class="replies-list" id="replies-list-${p.id}">${replyItems}</div>
+    </div>
+  </div>`;
+}
+
+// ─── RENDER ───────────────────────────────────────────────
+function getFiltered(){
+  let list=currentFilter==='todos'?posts:posts.filter(p=>p.mood===currentFilter);
+  if(searchQuery)list=list.filter(p=>p.text.toLowerCase().includes(searchQuery.toLowerCase()));
+  return list;
+}
+function renderFeed(){
+  const feed=document.getElementById('feed'),empty=document.getElementById('emptyState');
+  const list=getFiltered();
+  if(!list.length){feed.innerHTML='';empty.classList.add('visible');return;}
+  empty.classList.remove('visible');
+  feed.innerHTML=list.map((p,i)=>buildCard(p,i,false)).join('');
+}
+function renderAdultFeed(){
+  const feed=document.getElementById('adult-feed');
+  const list=currentAdultFilter==='todos'?adultPosts:adultPosts.filter(p=>p.mood===currentAdultFilter);
+  feed.innerHTML=list.map((p,i)=>buildCard(p,i,true)).join('');
+}
+function renderCandles(){
+  document.getElementById('candlesGrid').innerHTML=candles.map((c,i)=>`
+    <div class="candle-card" style="animation-delay:${i*0.06}s">
+      <span class="candle-flame">🕯️</span>
+      <div class="candle-for">Para</div>
+      <div class="candle-name">${c.forWho}</div>
+      <div class="candle-msg">"${c.msg}"</div>
+      <div class="candle-time">${c.time}</div>
+    </div>`).join('');
+}
+function renderBadges(){
+  const BADGES=[
+    {icon:'🤗',name:'Primer abrazo',desc:'Diste tu primer abrazo',earned:()=>stats.hugsGiven>=1},
+    {icon:'💛',name:'Corazón cálido',desc:'Diste 5 abrazos',earned:()=>stats.hugsGiven>=5},
+    {icon:'🫂',name:'Maestro del abrazo',desc:'Diste 10 abrazos',earned:()=>stats.hugsGiven>=10},
+    {icon:'💬',name:'Primera respuesta',desc:'Respondiste por primera vez',earned:()=>stats.repliesGiven>=1},
+    {icon:'🗣️',name:'Voz de apoyo',desc:'Respondiste 5 veces',earned:()=>stats.repliesGiven>=5},
+    {icon:'🕯️',name:'Portador de luz',desc:'Encendiste tu primera vela',earned:()=>stats.candlesLit>=1},
+    {icon:'🔥',name:'Llama viva',desc:'Encendiste 3 velas',earned:()=>stats.candlesLit>=3},
+    {icon:'🙋',name:'No estás solo/a',desc:'Usaste "¿Te ha pasado?" 5 veces',earned:()=>stats.happenedGiven>=5},
+    {icon:'✍️',name:'Primera voz',desc:'Publicaste tu primer mensaje',earned:()=>stats.postsPublished>=1},
+    {icon:'🌟',name:'Perfil creado',desc:'Creaste tu perfil',earned:()=>!!currentUser},
+  ];
+  document.getElementById('badgesGrid').innerHTML=BADGES.map(b=>`
+    <div class="badge-card${b.earned()?' earned':''}">
+      <div class="badge-emoji">${b.icon}</div>
+      <div class="badge-info">
+        <div class="badge-name">${b.name}</div>
+        <div class="badge-desc">${b.desc}</div>
+        <div class="badge-status">${b.earned()?'✓ Desbloqueada':'Bloqueada'}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ─── INTERACTIONS ─────────────────────────────────────────
+function toggleHug(id,e,isAdult=false){
+  e.stopPropagation();
+  const arr=isAdult?adultPosts:posts,post=arr.find(p=>p.id===id);if(!post)return;
+  if(huggedPosts.has(id)){huggedPosts.delete(id);post.hugs=Math.max(0,post.hugs-1);stats.hugsGiven=Math.max(0,stats.hugsGiven-1);}
+  else{huggedPosts.add(id);post.hugs++;stats.hugsGiven++;showToast('🤗 Enviaste un abrazo');
+    if(post.ownerId==='me')addNotif('🤗','Alguien abrazó tu publicación.');}
+  const el=document.getElementById('hugs-'+id),btn=el?.closest('.action-btn');
+  if(el)el.textContent=post.hugs;
+  if(btn){btn.classList.toggle('hugged',huggedPosts.has(id));btn.querySelector('svg').setAttribute('fill',huggedPosts.has(id)?'currentColor':'none');}
+}
+function toggleLike(id,e,isAdult=false){
+  e.stopPropagation();
+  const arr=isAdult?adultPosts:posts,post=arr.find(p=>p.id===id);if(!post)return;
+  if(likedPosts.has(id)){likedPosts.delete(id);post.likes=Math.max(0,post.likes-1);}
+  else{likedPosts.add(id);post.likes++;if(post.ownerId==='me')addNotif('👍','Alguien apoyó tu publicación.');}
+  const el=document.getElementById('likes-'+id),btn=el?.closest('.action-btn');
+  if(el)el.textContent=post.likes;
+  if(btn){btn.classList.toggle('liked',likedPosts.has(id));btn.querySelector('svg').setAttribute('fill',likedPosts.has(id)?'currentColor':'none');}
+}
+function toggleHappened(id,e,isAdult=false){
+  e.stopPropagation();
+  const arr=isAdult?adultPosts:posts,post=arr.find(p=>p.id===id);if(!post)return;
+  if(happenedPosts.has(id)){happenedPosts.delete(id);post.happened=Math.max(0,post.happened-1);stats.happenedGiven=Math.max(0,stats.happenedGiven-1);}
+  else{happenedPosts.add(id);post.happened++;stats.happenedGiven++;showToast('🙋 Marcaste que también te ha pasado');
+    if(post.ownerId==='me')addNotif('🙋','A alguien también le ha pasado lo que publicaste.');}
+  const el=document.getElementById('happened-'+id),btn=el?.closest('.happened-btn');
+  if(el)el.textContent=post.happened;if(btn)btn.classList.toggle('happened',happenedPosts.has(id));
+}
+function toggleReply(id,e){
+  e.stopPropagation();
+  const s=document.getElementById('reply-'+id);
+  s.classList.toggle('open');
+  if(s.classList.contains('open'))document.getElementById('reply-input-'+id)?.focus();
+}
+function sendReply(id,isAdult=false){
+  const input=document.getElementById('reply-input-'+id);
+  const text=input?.value.trim();if(!text)return;
+  const arr=isAdult?adultPosts:posts,post=arr.find(p=>p.id===id);if(!post)return;
+  const author=currentUser?(currentUser.avatar+' '+currentUser.nickname):(isAdult?rnd(ADULT_NAMES):rnd(NAMES));
+  post.replies.push({author,text,isUser:!!currentUser});
+  stats.repliesGiven++;
+  if(post.ownerId==='me')addNotif('💬',`<strong>${author}</strong> respondió a tu publicación: "${text.substring(0,40)}..."`);
+  const listEl=document.getElementById('replies-list-'+id);
+  if(listEl){
+    const div=document.createElement('div');div.className='reply';div.style.animation='fadeUp 0.3s ease';
+    div.innerHTML=`<div class="reply-avatar">💬</div><div><div class="reply-author">${author}</div><div class="reply-text">${text}</div></div>`;
+    listEl.appendChild(div);
+  }
+  input.value='';showToast('💙 Respuesta enviada');
+}
+function deletePost(id,e,isAdult=false){
+  e.stopPropagation();
+  if(!confirm('¿Borrar esta publicación?'))return;
+  if(isAdult){adultPosts=adultPosts.filter(p=>p.id!==id);renderAdultFeed();}
+  else{posts=posts.filter(p=>p.id!==id);renderFeed();}
+  showToast('🗑 Publicación borrada');
+  saveToStorage();
+}
+function lightCandle(){
+  const forWho=document.getElementById('candleFor').value.trim()||'Alguien que lo necesita';
+  const msg=document.getElementById('candleMsg').value.trim();
+  if(!msg){showToast('🕯️ Escribe un mensaje para tu vela');return;}
+  candles.unshift({id:nextCandleId++,forWho,msg,time:'ahora mismo'});
+  document.getElementById('candleFor').value='';document.getElementById('candleMsg').value='';
+  document.getElementById('candleCount').textContent='0/200';
+  stats.candlesLit++;renderCandles();showToast('🕯️ Tu vela fue encendida');
+  addNotif('🕯️','Encendiste una vela. Tu luz llega a quien la necesita.');
+  saveToStorage();
+}
+function filterFeed(mood,btn){
+  currentFilter=mood;searchQuery='';document.getElementById('searchInput').value='';
+  document.querySelectorAll('.filter-chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');renderFeed();
+}
+function filterAdult(mood,btn){
+  currentAdultFilter=mood;
+  document.querySelectorAll('.adult-chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');renderAdultFeed();
+}
+function searchPosts(){
+  searchQuery=document.getElementById('searchInput').value;
+  currentFilter='todos';
+  document.querySelectorAll('.filter-chip').forEach((b,i)=>b.classList.toggle('active',i===0));
+  renderFeed();
+}
+
+// ─── TABS ─────────────────────────────────────────────────
+function switchTab(tab,btn){
+  if(tab==='adult'){openAdultGate();return;}
+  ['inicio','notificaciones','velas','eco','insignias','nosotros','adult'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display=t===tab?'block':'none';
+  });
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  if(tab==='velas')renderCandles();
+  if(tab==='insignias')renderBadges();
+  if(tab==='notificaciones')renderNotifs();
+}
+
+// ─── +18 GATE ─────────────────────────────────────────────
+function openAdultGate(){
+  if(adultUnlocked){activateAdultTab();return;}
+  document.getElementById('adultGate').style.display='flex';
+  document.getElementById('ageCheck').checked=false;
+  document.getElementById('gateEnterBtn').classList.remove('ready');
+}
+function toggleGateBtn(){document.getElementById('gateEnterBtn').classList.toggle('ready',document.getElementById('ageCheck').checked);}
+function enterAdultZone(){adultUnlocked=true;document.getElementById('adultGate').style.display='none';activateAdultTab();}
+function activateAdultTab(){
+  ['inicio','notificaciones','velas','insignias','nosotros','adult'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display=t==='adult'?'block':'none';
+  });
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.tab-18').classList.add('active');
+  renderAdultFeed();showToast('🔞 Bienvenido/a a la zona +18');
+}
+function closeGate(){document.getElementById('adultGate').style.display='none';}
+
+// ─── TOAST ───────────────────────────────────────────────
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(window._toastT);window._toastT=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ─── MOOD BACKGROUND ─────────────────────────────────────
+function updateMoodBg(mood){
+  const bg=document.getElementById('moodBg');
+  bg.className='mood-bg';
+  if(mood){bg.classList.add('active',mood);}
+  if(mood==='rabia'){document.querySelector('.wrapper').classList.add('shake');setTimeout(()=>document.querySelector('.wrapper').classList.remove('shake'),500);}
+  if(mood==='gratitud')spawnParticles();
+  if(mood==='tristeza'||mood==='soledad')spawnRain();
+}
+function spawnParticles(){
+  const emojis=['✨','🌟','💛','🌸','🌼','💫'];
+  for(let i=0;i<12;i++){
+    const p=document.createElement('div');p.className='particle';
+    p.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+    p.style.cssText=`left:${10+Math.random()*80}vw;bottom:${10+Math.random()*40}vh;animation-delay:${Math.random()*0.8}s;animation-duration:${2+Math.random()*1.5}s`;
+    document.body.appendChild(p);setTimeout(()=>p.remove(),4000);
+  }
+}
+function spawnRain(){
+  for(let i=0;i<18;i++){
+    const d=document.createElement('div');d.className='rain-drop';
+    const h=40+Math.random()*80;
+    d.style.cssText=`left:${Math.random()*100}vw;top:-${h}px;height:${h}px;animation:rainFall ${0.8+Math.random()*0.6}s linear ${Math.random()*1.5}s forwards`;
+    document.body.appendChild(d);setTimeout(()=>d.remove(),3000);
+  }
+}
+
+// ─── CRISIS WORDS ─────────────────────────────────────────
+const CRISIS_WORDS=['no quiero seguir','quiero morir','no puedo más','no tiene sentido','acabar con todo','desaparecer','me quiero matar','suicidar'];
+let crisisShown=false;
+function checkCrisisWords(text){
+  if(crisisShown)return;
+  const lower=text.toLowerCase();
+  if(CRISIS_WORDS.some(w=>lower.includes(w))){
+    crisisShown=true;
+    document.getElementById('crisisBanner').classList.add('show');
+    setTimeout(()=>{if(document.getElementById('crisisBanner').classList.contains('show'))closeCrisis();},15000);
+  }
+}
+function closeCrisis(){document.getElementById('crisisBanner').classList.remove('show');}
+
+// ─── WRITING PROMPTS ──────────────────────────────────────
+const PROMPTS=[
+  '¿Qué es lo que no le has dicho a nadie hoy?',
+  '¿Qué cargas hoy que no deberías cargar solo/a?',
+  '¿Qué parte de ti quisieras que la gente entendiera?',
+  '¿Cuándo fue la última vez que te sentiste tú mismo/a?',
+  'Si pudieras contarle algo a tu yo de hace un año, ¿qué sería?',
+  '¿Qué emoción llevas escondida esta semana?',
+  'Describe cómo se siente hoy tu corazón.',
+  '¿Qué necesitas escuchar en este momento?',
+  '¿Hay algo que te duela y que aún no hayas nombrado?',
+  '¿Qué pasaría si dejaras ir eso que tanto te pesa?',
+];
+let lastPromptIdx=-1;
+function newPrompt(){
+  let idx;do{idx=Math.floor(Math.random()*PROMPTS.length);}while(idx===lastPromptIdx);
+  lastPromptIdx=idx;
+  const chip=document.getElementById('promptText');
+  chip.style.opacity='0';setTimeout(()=>{chip.textContent=PROMPTS[idx];chip.style.opacity='1';},200);
+  chip.style.transition='opacity 0.2s';
+}
+
+// ─── WRITING TIMER ─────────────────────────────────────────
+let timerActive=false,timerInterval=null,timerSec=180,timerLocked=false;
+function startFreeWrite(){
+  if(timerActive){clearInterval(timerInterval);timerActive=false;timerLocked=false;
+    document.getElementById('timerBar').classList.remove('active');
+    document.getElementById('timerLabel').classList.remove('active');
+    document.getElementById('mainTextarea').classList.remove('timer-mode');
+    document.getElementById('freeWriteBtn').textContent='⏱ 3 min';return;}
+  timerActive=true;timerSec=180;timerLocked=true;
+  document.getElementById('timerBar').classList.add('active');
+  document.getElementById('timerLabel').classList.add('active');
+  document.getElementById('mainTextarea').classList.add('timer-mode');
+  document.getElementById('mainTextarea').focus();
+  document.getElementById('freeWriteBtn').textContent='⏹ Detener';
+  timerInterval=setInterval(()=>{
+    timerSec--;
+    const pct=((180-timerSec)/180)*100;
+    document.getElementById('timerFill').style.width=pct+'%';
+    const m=Math.floor(timerSec/60),s=timerSec%60;
+    document.getElementById('timerLabel').textContent=`⏱ ${m}:${s.toString().padStart(2,'0')} restantes — escribe sin parar`;
+    if(timerSec<=0){
+      clearInterval(timerInterval);timerActive=false;timerLocked=false;
+      document.getElementById('timerLabel').textContent='✨ ¡Tiempo! ¿Cómo te sientes ahora?';
+      document.getElementById('timerFill').style.width='100%';
+      document.getElementById('mainTextarea').classList.remove('timer-mode');
+      document.getElementById('freeWriteBtn').textContent='⏱ 3 min';
+      showToast('✨ Escritura libre completada. ¡Bien hecho!');
+    }
+  },1000);
+}
+
+// ─── SOUNDSCAPE ───────────────────────────────────────────
+let audioCtx=null,soundNodes={},currentSound=null;
+function getAudioCtx(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+function createNoise(type){
+  const ctx=getAudioCtx(),bufSize=2*ctx.sampleRate,buf=ctx.createBuffer(1,bufSize,ctx.sampleRate);
+  const data=buf.getChannelData(0);
+  if(type==='rain'){for(let i=0;i<bufSize;i++)data[i]=(Math.random()*2-1)*0.3;}
+  else if(type==='ocean'){for(let i=0;i<bufSize;i++)data[i]=Math.sin(i*0.0003)*Math.random()*0.25;}
+  else if(type==='forest'){for(let i=0;i<bufSize;i++)data[i]=(Math.random()*2-1)*0.08;}
+  else if(type==='cafe'){for(let i=0;i<bufSize;i++)data[i]=(Math.random()*2-1)*0.12;}
+  const src=ctx.createBufferSource();src.buffer=buf;src.loop=true;
+  const gain=ctx.createGain();gain.gain.value=0;
+  const filter=ctx.createBiquadFilter();
+  filter.type=(type==='ocean'||type==='rain')?'lowpass':'bandpass';
+  filter.frequency.value=type==='rain'?3000:type==='ocean'?800:type==='cafe'?2000:1200;
+  src.connect(filter);filter.connect(gain);gain.connect(ctx.destination);src.start();
+  gain.gain.linearRampToValueAtTime(type==='forest'?0.15:0.35,ctx.currentTime+1.5);
+  return{src,gain};
+}
+function toggleSound(type,btn){
+  if(currentSound===type){
+    if(soundNodes[type]){soundNodes[type].gain.gain.linearRampToValueAtTime(0,getAudioCtx().currentTime+0.8);setTimeout(()=>{soundNodes[type].src.stop();delete soundNodes[type];},900);}
+    currentSound=null;
+    document.querySelectorAll('.sound-btn').forEach(b=>{b.classList.remove('playing');b.innerHTML=b.innerHTML.replace(/<div class="sound-wave">.*?<\/div>/,'');});
+    return;
+  }
+  if(currentSound&&soundNodes[currentSound]){
+    soundNodes[currentSound].gain.gain.linearRampToValueAtTime(0,getAudioCtx().currentTime+0.6);
+    setTimeout(()=>{if(soundNodes[currentSound])soundNodes[currentSound].src.stop();},700);
+  }
+  document.querySelectorAll('.sound-btn').forEach(b=>{b.classList.remove('playing');b.innerHTML=b.innerHTML.replace(/<div class="sound-wave">.*?<\/div>/,'');});
+  try{
+    soundNodes[type]=createNoise(type);currentSound=type;
+    btn.classList.add('playing');
+    btn.innerHTML+=`<div class="sound-wave"><span></span><span></span><span></span><span></span><span></span></div>`;
+    showToast('🎧 Soundscape activado');
+  }catch(e){showToast('🔇 Activa el audio en tu navegador');}
+}
+
+// ─── VOICE INPUT ──────────────────────────────────────────
+let recognition=null,isRecording=false;
+function toggleVoice(){
+  const SpeechRec=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRec){showToast('🎤 Tu navegador no soporta voz');return;}
+  if(isRecording){recognition?.stop();return;}
+  recognition=new SpeechRec();recognition.lang='es-ES';recognition.continuous=true;recognition.interimResults=true;
+  recognition.onresult=e=>{
+    let final='';for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)final+=e.results[i][0].transcript;
+    if(final){const ta=document.getElementById('mainTextarea');ta.value+=final+' ';updateCC('mainTextarea','charCount');checkCrisisWords(ta.value);}
+  };
+  recognition.onstart=()=>{isRecording=true;document.getElementById('voiceBtn').classList.add('recording');showToast('🎤 Escuchando... habla libremente');};
+  recognition.onend=()=>{isRecording=false;document.getElementById('voiceBtn').classList.remove('recording');};
+  recognition.start();
+}
+
+// ─── WEEKLY CHALLENGE ─────────────────────────────────────
+const CHALLENGES=[
+  {text:'"Esta semana: escríbele un mensaje de gratitud a alguien inesperado."',count:84},
+  {text:'"Esta semana: haz una cosa solo para ti, sin justificarte ante nadie."',count:61},
+  {text:'"Esta semana: di en voz alta algo que normalmente te callás."',count:109},
+  {text:'"Esta semana: descansa sin sentirte culpable por ello."',count:73},
+];
+let challengeJoined=false,activeChallengeIdx=Math.floor(Math.random()*CHALLENGES.length);
+function initChallenge(){
+  const c=CHALLENGES[activeChallengeIdx];
+  document.getElementById('challengeText').textContent=c.text;
+  document.getElementById('challengeCount').textContent=`${c.count} personas lo están haciendo`;
+  document.getElementById('challengeFill').style.width=Math.min(85,30+c.count/3)+'%';
+}
+function joinChallenge(){
+  const btn=document.getElementById('challengeJoinBtn');
+  if(challengeJoined){btn.textContent='Unirme';btn.classList.remove('joined');challengeJoined=false;showToast('👋 Saliste del reto');return;}
+  challengeJoined=true;btn.textContent='✓ Unido/a';btn.classList.add('joined');
+  const c=CHALLENGES[activeChallengeIdx];
+  document.getElementById('challengeCount').textContent=`${c.count+1} personas lo están haciendo`;
+  showToast('🌱 ¡Te uniste al reto semanal!');
+  addNotif('🌱','Te uniste al reto semanal. ¡Vamos!');
+}
+
+// ─── ECHO MATCH ───────────────────────────────────────────
+let echoMood=null,echoActive=false,echoTimer=null,echoSec=600;
+const ECHO_RESPONSES={
+  tristeza:['A mí también me cuesta a veces...','¿Desde cuándo te sientes así?','No estás solo/a en esto.','A veces solo necesitamos que alguien nos escuche. Aquí estoy.'],
+  ansiedad:['Respira. Yo también lo siento.','¿Qué es lo que más te preocupa ahora?','Entiendo esa sensación de no poder parar.','¿Hay algo concreto que lo dispara?'],
+  soledad:['Gracias por conectar conmigo.','También yo me siento así a veces.','¿Cuánto tiempo llevas sintiéndote así?','Estoy aquí, aunque sea 10 minutos.'],
+  rabia:['Parece que hay mucho guardado...','¿Qué pasó?','Tiene sentido que estés así.','A veces la rabia es tristeza disfrazada.'],
+  gratitud:['Qué bien escuchar algo positivo hoy.','¿Qué fue lo que pasó?','Eso se siente bien, me alegra por ti.','La gratitud también merece espacio aquí.'],
+};
+function selectEchoMood(btn){
+  document.querySelectorAll('.echo-mood').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');echoMood=btn.dataset.mood;
+}
+function startEchoMatch(){
+  if(!echoMood){showToast('💭 Primero elige cómo te sientes');return;}
+  showToast('🔍 Buscando tu eco...');
+  setTimeout(()=>{
+    document.getElementById('echoChat').classList.add('active');
+    echoActive=true;echoSec=600;
+    const msgs=document.getElementById('echoMsgs');
+    msgs.innerHTML=`<div class="echo-msg them">Hola. Yo también me siento ${echoMood} hoy. ¿Qué te trajo aquí?</div>`;
+    startEchoTimer();
+    showToast('✅ Conexión establecida — 10 minutos');
+  },1800);
+}
+function startEchoTimer(){
+  echoTimer=setInterval(()=>{
+    echoSec--;const m=Math.floor(echoSec/60),s=echoSec%60;
+    document.getElementById('echoTimerLbl').textContent=`⏱ ${m}:${s.toString().padStart(2,'0')} restantes`;
+    if(echoSec<=0){
+      clearInterval(echoTimer);
+      document.getElementById('echoMsgs').innerHTML+=`<div class="echo-msg them" style="opacity:0.5;font-style:italic;">La sesión terminó. Cuídate mucho. 💙</div>`;
+      document.getElementById('echoTimerLbl').textContent='Sesión terminada';
+      showToast('💙 Sesión de eco completada');
+    }
+  },1000);
+}
+function sendEchoMsg(){
+  const input=document.getElementById('echoInput');const text=input.value.trim();if(!text)return;
+  const msgs=document.getElementById('echoMsgs');
+  msgs.innerHTML+=`<div class="echo-msg me">${text}</div>`;
+  input.value='';msgs.scrollTop=msgs.scrollHeight;
+  setTimeout(()=>{
+    const responses=ECHO_RESPONSES[echoMood]||ECHO_RESPONSES.tristeza;
+    const r=responses[Math.floor(Math.random()*responses.length)];
+    msgs.innerHTML+=`<div class="echo-msg them">${r}</div>`;
+    msgs.scrollTop=msgs.scrollHeight;
+  },1200+Math.random()*1000);
+}
+
+// ─── SUBSCRIPTION ─────────────────────────────────────────
+let selectedPlan='year', donationAmt=3, isGuardian=false;
+
+function openSubModal(){
+  const modal=document.getElementById('subModal');
+  modal.style.display='flex';
+  // Update card with current user info
+  if(currentUser){
+    document.getElementById('subCardAvatar').textContent=currentUser.avatar;
+    document.getElementById('subCardName').textContent=currentUser.nickname;
+  }
+  animateImpactCounters();
+}
+function closeSubModal(){document.getElementById('subModal').style.display='none';}
+
+function animateImpactCounters(){
+  const target=Math.floor(300+Math.random()*100);
+  let cur=0;const step=Math.ceil(target/30);
+  const el=document.getElementById('impactPeople');
+  const iv=setInterval(()=>{cur=Math.min(cur+step,target);el.textContent=cur;if(cur>=target)clearInterval(iv);},40);
+}
+
+function updateDonation(val){
+  donationAmt=parseInt(val);
+  document.getElementById('donationVal').textContent=val;
+  const pct=((val-1)/9)*100;
+  document.getElementById('donationSlider').style.setProperty('--pct',pct+'%');
+  document.getElementById('priceMonth').textContent=val;
+  document.getElementById('priceYear').textContent=Math.max(1,Math.round(val*0.75));
+  const notes={
+    1:'Con $1 al mes ya estás sosteniendo este espacio. Gracias. 🙏',
+    2:'Con $2 al mes ayudas a que esto siga siendo gratis para quien lo necesita. 💙',
+    3:'Con $3 al mes sostienes el espacio y financias 1 acceso gratuito 💜',
+    4:'Con $4 al mes financias 2 accesos gratuitos y apoyas las funciones nuevas. 🌟',
+    5:'Con $5 al mes eres uno de los pilares de este espacio. Gracias de verdad. 🔥',
+    6:'Con $6 al mes tu impacto se siente. Muchas personas lo van a agradecer. ✨',
+    7:'Con $7 al mes estás entre los guardianes más generosos. Esto importa. 💫',
+    8:'Con $8 al mes permites que construyamos cosas que aún no existen. Gracias. 🛠️',
+    9:'Con $9 al mes eres luz para mucha gente que nunca sabrá tu nombre. 🕯️',
+    10:'Con $10 al mes eres un guardián extraordinario. Este espacio existe gracias a ti. 🌊'
+  };
+  document.getElementById('donationNote').textContent=notes[Math.min(10,Math.max(1,donationAmt))];
+  document.getElementById('impactFree').textContent=Math.ceil(donationAmt/3);
+}
+
+function selectPlan(plan){
+  selectedPlan=plan;
+  document.querySelectorAll('.sub-plan').forEach(p=>p.classList.remove('selected'));
+  document.getElementById('plan'+plan.charAt(0).toUpperCase()+plan.slice(1)).classList.add('selected');
+}
+
+function giftSub(){
+  showToast('🎁 Pronto podrás regalar una llama a alguien anónimamente');
+  addNotif('🎁','La función de regalo llegará pronto. ¡Gracias por querer dar luz!');
+}
+
+function subscribeCTA(){
+  isGuardian=true;
+  closeSubModal();
+  showGuardianWelcome();
+}
+
+function showGuardianWelcome(){
+  const overlay=document.createElement('div');
+  overlay.className='guardian-welcome';
+  const name=currentUser?currentUser.nickname:'Alma anónima';
+  const avatar=currentUser?currentUser.avatar:'🔥';
+  overlay.innerHTML=`
+    <div class="gw-particles" id="gwParticles"></div>
+    <div class="gw-flame">${avatar}</div>
+    <h2 class="gw-title">Bienvenido/a,<br>${name}</h2>
+    <p class="gw-sub">Acabas de convertirte en Guardián del espacio. Tu llama ahora sostiene algo que importa para muchas personas que nunca conocerás.</p>
+    <div class="gw-badge">
+      <div class="gw-badge-title">Tu título</div>
+      <div class="gw-badge-name">🔥 Alma de Luz</div>
+    </div>
+    <button onclick="this.closest('.guardian-welcome').remove();addNotif('🔥','Ya eres Guardián del espacio. Tu llama brilla.');" style="background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:999px;padding:12px 28px;color:white;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;">Comenzar mi camino →</button>
+  `;
+  document.body.appendChild(overlay);
+  // Spawn welcome particles
+  setTimeout(()=>{
+    const container=document.getElementById('gwParticles');
+    if(!container)return;
+    const emojis=['✨','🌟','💫','🔥','💜','🌊','🕯️'];
+    for(let i=0;i<20;i++){
+      const p=document.createElement('div');
+      p.style.cssText=`position:absolute;font-size:${1+Math.random()*1.2}rem;left:${Math.random()*100}%;top:${20+Math.random()*60}%;animation:particleFly ${2+Math.random()*2}s ease ${Math.random()*1.5}s forwards;pointer-events:none;`;
+      p.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+      container.appendChild(p);
+    }
+  },300);
+  addNotif('🔥','¡Bienvenido/a, Guardián! Tu llama ya brilla en el espacio.');
+  showToast('🔥 ¡Ya eres Alma de Luz!');
+}
+
+window.addEventListener('scroll',()=>{
+  document.getElementById('scrollTop').classList.toggle('visible',window.scrollY>300);
+});
+
+// ─── INIT ─────────────────────────────────────────────────
+// Load persisted data
+const hadData=loadFromStorage();
+if(currentUser){updateProfilePill();updateComposeBadge();}
+if(hadData){
+  const hint=document.getElementById('storageHint');
+  const myPosts=posts.filter(p=>p.ownerId==='me').length;
+  if(myPosts>0&&hint){hint.style.display='flex';document.getElementById('storageHintTxt').textContent=`💾 ${myPosts} publicacion${myPosts!==1?'es':''}  guardada${myPosts!==1?'s':''} en este dispositivo`;}
+}
+
+renderFeed();
+initChallenge();
+
+// Deep-link: scroll to shared post
+(function(){
+  const params=new URLSearchParams(window.location.search);
+  const sharedId=parseInt(params.get('post'));
+  const isAdultParam=params.get('adult')==='1';
+  if(!sharedId)return;
+  setTimeout(()=>{
+    if(isAdultParam){
+      // would need adultUnlocked; just scroll if available
+      const el=document.getElementById('card-'+sharedId);
+      if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.style.boxShadow='0 0 0 2px rgba(192,132,252,0.4)';}
+    } else {
+      const el=document.getElementById('card-'+sharedId);
+      if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.style.boxShadow='0 0 0 2px rgba(192,132,252,0.4)';}
+      else showToast('💜 Esta publicación ya no está disponible');
+    }
+  },500);
+})();
+</script>
+</body>
+</html>
